@@ -10,6 +10,7 @@ DEFAULT_BUILD_DIR = "build"
 DEFAULT_OUTPUT_CSV = "oakland_complete_3pt_stats.csv"
 DEFAULT_REPORT_DIR = "reports"
 DEFAULT_WEB_DATA_JSON = "web/public/data/ou_3pt_data.json"
+DEFAULT_NCAA_STREAKS_CACHE = "build/ncaa_streaks.json"
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -39,7 +40,7 @@ STREAK_ANCHOR_DATE = "2026-11-18"
 STREAK_ANCHOR_COUNT = 1206
 STREAK_LAST_ZERO_DATE = "1988-01-30"
 STREAK_LAST_ZERO_OPPONENT = "Wayne State"
-STREAK_NCAA_RANK_NOTE = "4th among NCAA D-I (behind UNLV, Duke, and East Tennessee State)"
+STREAK_NCAA_RANK_NOTE = "4th among NCAA D-I (behind Duke, UNLV, and East Tennessee State)"
 
 # Exact / token-level team labels used for Oakland in modern and legacy game logs.
 # Note: 'M-514' is Oakland University's NCAA organization ID used in some Sidearm XML feeds.

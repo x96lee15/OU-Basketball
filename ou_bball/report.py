@@ -15,6 +15,7 @@ from typing import Any, Optional
 
 from ou_bball.config import (
     DEFAULT_BUILD_DIR,
+    DEFAULT_NCAA_STREAKS_CACHE,
     DEFAULT_OUTPUT_CSV,
     DEFAULT_REPORT_DIR,
     DEFAULT_WEB_DATA_JSON,
@@ -24,6 +25,7 @@ from ou_bball.config import (
     STREAK_LAST_ZERO_OPPONENT,
     STREAK_NCAA_RANK_NOTE,
 )
+from ou_bball.ncaa_streaks import build_ncaa_streaks_leaderboard
 from ou_bball.normalize import normalize_player_name
 
 
@@ -113,6 +115,12 @@ def compute_three_point_streak(rows: list[dict[str, str]]) -> dict[str, Any]:
         "latestGameSeason": latest.get("Season") if latest else None,
         "latestGameOpponent": latest.get("Opponent") if latest else None,
         "latestGameLocation": latest.get("Location") if latest else None,
+        "latestGameResult": latest.get("Result") or None if latest else None,
+        "latestGameScore": (
+            _fmt_score(latest.get("Oakland_Score"), latest.get("Opponent_Score"))
+            if latest and latest.get("Oakland_Score") and latest.get("Opponent_Score")
+            else None
+        ),
         "latestGame3pm": int(latest["Oakland_3PM"]) if latest and str(latest.get("Oakland_3PM", "")).isdigit() else None,
         "latestGame3pa": int(latest["Oakland_3PA"]) if latest and str(latest.get("Oakland_3PA", "")).isdigit() else None,
         "latestGameFirst3Player": latest.get("First_3Pt_Player") or None if latest else None,
@@ -189,9 +197,40 @@ def _compute_player_game_streaks(
     return makes[:10], misses[:10]
 
 
+def _oakland_recent_games_for_streak(rows: list[dict[str, str]]) -> list[dict[str, Any]]:
+    """Build recent Oakland post-anchor games list for the NCAA streaks feed."""
+    out: list[dict[str, Any]] = []
+    for r in sorted(rows, key=lambda x: (x.get("Game_Date", ""), x.get("Game_ID", "")), reverse=True):
+        gdate = r.get("Game_Date", "")
+        if not gdate or gdate <= STREAK_ANCHOR_DATE:
+            continue
+        raw_3pm = str(r.get("Oakland_3PM", "")).strip()
+        raw_3pa = str(r.get("Oakland_3PA", "")).strip()
+        if not raw_3pm.isdigit():
+            continue
+        out.append(
+            {
+                "eventId": str(r.get("Game_ID") or ""),
+                "date": gdate,
+                "opponent": r.get("Opponent") or "",
+                "location": r.get("Location") or "Home",
+                "result": r.get("Result") or None,
+                "score": (
+                    _fmt_score(r.get("Oakland_Score"), r.get("Opponent_Score"))
+                    if r.get("Oakland_Score") and r.get("Opponent_Score")
+                    else None
+                ),
+                "threePm": int(raw_3pm),
+                "threePa": int(raw_3pa) if raw_3pa.isdigit() else None,
+            }
+        )
+    return out[:10]
+
+
 def compute_report_data(
     csv_path: str = DEFAULT_OUTPUT_CSV,
     build_dir: str = DEFAULT_BUILD_DIR,
+    ncaa_cache_path: str = DEFAULT_NCAA_STREAKS_CACHE,
 ) -> dict[str, Any]:
     """Read the exported CSV and compute all summary records, player counts, and histogram bins."""
     with open(csv_path, "r", encoding="utf-8") as f:
@@ -305,11 +344,20 @@ def compute_report_data(
     events_map = _load_3pt_events_by_game(build_dir)
     player_make_streaks, player_miss_streaks = _compute_player_game_streaks(rows, events_map)
 
+    streak = compute_three_point_streak(rows)
+    ncaa_streaks = build_ncaa_streaks_leaderboard(
+        oakland_streak=streak,
+        cache_path=ncaa_cache_path,
+        oakland_recent_games=_oakland_recent_games_for_streak(rows),
+    )
+    streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
+
     return {
         "total_games": len(rows),
         "pbp_games": n_pbp,
         "season_span": season_span,
-        "streak": compute_three_point_streak(rows),
+        "streak": streak,
+        "ncaa_streaks": ncaa_streaks,
         "team_make_streaks": team_make_streaks,
         "team_miss_streaks": team_miss_streaks,
         "player_make_streaks": player_make_streaks,
@@ -373,6 +421,37 @@ def render_markdown_report(data: dict[str, Any]) -> str:
     lines.extend([
         f"- **Verification Anchor:** Official OU Game Notes (`{streak['anchorCount']:,}` through `{streak['anchorDate']}`) + `{streak['gamesSinceAnchor']}` subsequent game(s).",
         "",
+    ])
+
+    ncaa = data.get("ncaa_streaks") or {}
+    if ncaa.get("top10"):
+        lines.extend([
+            "## NCAA Division I Longest Active 3-Point Streaks (Top 10)",
+            "| Rk | School | Conf | Streak | Latest Game | Next Game |",
+            "| ---: | :--- | :--- | ---: | :--- | :--- |",
+        ])
+        for t in ncaa["top10"]:
+            school_label = f"**{t['school']}**" if t.get("isOakland") else t["school"]
+            lg = t.get("latestGame")
+            if lg and lg.get("threePm") is not None:
+                lg_txt = f"`{lg['date']}` vs {lg['opponent']} ({lg['threePm']}–{lg.get('threePa', '?')})"
+            else:
+                lg_txt = f"Through `{t['asOfDate']}`"
+            ng = t.get("nextGame")
+            ng_txt = f"`{ng['date']}` vs {ng['opponent']}" if ng else "—"
+            lines.append(
+                f"| {t['rank']} | {school_label} | {t['conference']} | **{t['count']:,}** | {lg_txt} | {ng_txt} |"
+            )
+        if ncaa.get("snappedTeams"):
+            lines.append("")
+            for st in ncaa["snappedTeams"]:
+                lines.append(
+                    f"- **Snapped Streak:** {st['school']} ended at **{st['snappedAt']:,}** games on "
+                    f"`{st['snappedDate']}` vs. {st['snappedOpponent']} ({st['snappedLine']})."
+                )
+        lines.append("")
+
+    lines.extend([
         "## Key Timing Summary",
         f"- **Fastest 1st 3-Pointer:** `{data['fastest_sec']}s` elapsed ({_fmt_elapsed(data['fastest_sec']) if data['fastest_sec'] is not None else 'N/A'})",
         f"- **Longest Wait for 1st 3-Pointer:** `{data['longest_sec']}s` elapsed ({_fmt_elapsed(data['longest_sec']) if data['longest_sec'] is not None else 'N/A'})",
@@ -555,6 +634,19 @@ def render_html_report(data: dict[str, Any]) -> str:
         for r in data["team_miss_streaks"][:6]
     )
 
+    ncaa = data.get("ncaa_streaks") or {}
+    ncaa_rows_html = "\n".join(
+        f"<tr style=\"{'background:rgba(197,163,73,0.16);font-weight:700;' if t.get('isOakland') else ''}\">"
+        f"<td class='num mono'>{t['rank']}</td>"
+        f"<td>{html_lib.escape(t['school'])}</td>"
+        f"<td>{html_lib.escape(t['conference'])}</td>"
+        f"<td class='num mono'><strong>{t['count']:,}</strong></td>"
+        f"<td>{html_lib.escape((t.get('latestGame') or {}).get('date', t['asOfDate']))}"
+        f"{(' vs ' + html_lib.escape(t['latestGame']['opponent']) + ' (' + str(t['latestGame']['threePm']) + '-' + str(t['latestGame'].get('threePa', '?')) + ')') if t.get('latestGame') and t['latestGame'].get('threePm') is not None else ''}</td>"
+        f"<td>{html_lib.escape(t['nextGame']['date'] + ' vs ' + t['nextGame']['opponent']) if t.get('nextGame') else '—'}</td></tr>"
+        for t in ncaa.get("top10", [])
+    )
+
     streak = data["streak"]
     streak_count_fmt = f"{streak['count']:,}"
     streak_latest_html = ""
@@ -707,6 +799,14 @@ def render_html_report(data: dict[str, Any]) -> str:
         </div>
         <div id="detail-samples" style="color:var(--muted)"></div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>NCAA Division I Longest Active 3-Point Streaks (Top 10)</h2>
+      <table>
+        <thead><tr><th class="num">Rk</th><th>School</th><th>Conf</th><th class="num">Streak</th><th>Latest Game</th><th>Next Game</th></tr></thead>
+        <tbody>{ncaa_rows_html}</tbody>
+      </table>
     </div>
 
     <div class="card">
@@ -988,6 +1088,7 @@ def export_web_dataset(
     csv_path: str = DEFAULT_OUTPUT_CSV,
     build_dir: str = DEFAULT_BUILD_DIR,
     web_json_path: str = DEFAULT_WEB_DATA_JSON,
+    ncaa_cache_path: str = DEFAULT_NCAA_STREAKS_CACHE,
 ) -> str:
     """Export a clean JSON bundle consumed by the GrizzThree React web dashboard."""
     with open(csv_path, "r", encoding="utf-8") as f:
@@ -1042,6 +1143,12 @@ def export_web_dataset(
 
     seasons = sorted({g["season"] for g in games}, reverse=True)
     streak = compute_three_point_streak(rows)
+    ncaa_streaks = build_ncaa_streaks_leaderboard(
+        oakland_streak=streak,
+        cache_path=ncaa_cache_path,
+        oakland_recent_games=_oakland_recent_games_for_streak(rows),
+    )
+    streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "asOfDate": max((g["gameDate"] for g in games), default=""),
@@ -1049,6 +1156,7 @@ def export_web_dataset(
         "pbpGames": sum(1 for g in games if g["pbpAvailable"]),
         "seasons": seasons,
         "streak": streak,
+        "ncaaStreaks": ncaa_streaks,
         "games": games,
     }
 
@@ -1066,9 +1174,10 @@ def generate_reports(
     report_dir: str = DEFAULT_REPORT_DIR,
     build_dir: str = DEFAULT_BUILD_DIR,
     web_json_path: Optional[str] = DEFAULT_WEB_DATA_JSON,
+    ncaa_cache_path: str = DEFAULT_NCAA_STREAKS_CACHE,
 ) -> GeneratedReports:
     """Generate Markdown, standalone HTML, and web app JSON reports from the CSV."""
-    data = compute_report_data(csv_path, build_dir=build_dir)
+    data = compute_report_data(csv_path, build_dir=build_dir, ncaa_cache_path=ncaa_cache_path)
     os.makedirs(report_dir, exist_ok=True)
 
     md_path = os.path.join(report_dir, "oakland_3pt_report.md")
@@ -1086,6 +1195,7 @@ def generate_reports(
             csv_path=csv_path,
             build_dir=build_dir,
             web_json_path=web_json_path,
+            ncaa_cache_path=ncaa_cache_path,
         )
 
     return GeneratedReports(

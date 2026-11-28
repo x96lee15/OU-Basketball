@@ -5,6 +5,7 @@ import {
   RefreshCw,
   Table2,
   TrendingUp,
+  Trophy,
   Users,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -12,6 +13,7 @@ import { computeHeadlineStats, formatElapsed, formatPeriodShort } from './analyt
 import { loadDataset, syncCurrentSeason } from './api';
 import { GameDossierDrawer } from './components/GameDossierDrawer';
 import { GameLogTable } from './components/GameLogTable';
+import { NcaaStreaksView } from './components/NcaaStreaksView';
 import { PlayerDossierDrawer } from './components/PlayerDossierDrawer';
 import { PlayersView } from './components/PlayersView';
 import { SeasonsView } from './components/SeasonsView';
@@ -19,7 +21,7 @@ import { StreaksView } from './components/StreaksView';
 import { TimingHistogramView } from './components/TimingHistogramView';
 import type { DatasetPayload, GameRecord } from './types';
 
-type TabKey = 'games' | 'timing' | 'streaks' | 'players' | 'seasons';
+type TabKey = 'games' | 'timing' | 'streaks' | 'ncaa' | 'players' | 'seasons';
 
 export default function App() {
   const [tab, setTab] = useState<TabKey>('games');
@@ -125,7 +127,14 @@ export default function App() {
               className={`nav-tab ${tab === 'streaks' ? 'active' : ''}`}
               onClick={() => setTab('streaks')}
             >
-              <Flame size={14} /> Streaks
+              <Flame size={14} /> In-Game Streaks
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${tab === 'ncaa' ? 'active' : ''}`}
+              onClick={() => setTab('ncaa')}
+            >
+              <Trophy size={14} /> NCAA Top 10
             </button>
             <button
               type="button"
@@ -220,6 +229,26 @@ export default function App() {
               <div className="streak-context">
                 Last 0-3PT game: <strong>Jan. 30, 1988 vs. {payload.streak.lastZeroOpponent}</strong> ·{' '}
                 {payload.streak.ncaaRankNote}
+                {payload.ncaaStreaks && tab !== 'ncaa' && (
+                  <>
+                    {' · '}
+                    <button
+                      type="button"
+                      onClick={() => setTab('ncaa')}
+                      style={{
+                        border: 'none',
+                        background: 'transparent',
+                        padding: 0,
+                        color: '#f2d57e',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        textDecoration: 'underline',
+                      }}
+                    >
+                      View NCAA Top 10 →
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
@@ -386,6 +415,22 @@ export default function App() {
                 onSelectPlayer={(p) => {
                   setSelectedGame(null);
                   setSelectedPlayer(p);
+                }}
+              />
+            )}
+
+            {tab === 'ncaa' && (
+              <NcaaStreaksView
+                data={payload.ncaaStreaks}
+                onSelectOaklandLatest={() => {
+                  if (!payload.streak) return;
+                  const latest = payload.games.find(
+                    (g) => g.gameDate === payload.streak!.asOfDate && g.gameId === payload.streak!.latestGameId,
+                  );
+                  if (latest) {
+                    setSelectedPlayer(null);
+                    setSelectedGame(latest);
+                  }
                 }}
               />
             )}

@@ -414,5 +414,74 @@ class ReportGeneratorTests(unittest.TestCase):
         self.assertEqual(s2["lastZeroDate"], "2026-12-02")
 
 
+class NcaaStreakTrackerTests(unittest.TestCase):
+    def test_evaluate_extend_close_call_and_snap(self) -> None:
+        from ou_bball.ncaa_streaks import TrackedProgram, evaluate_team_streak
+
+        prog = TrackedProgram(
+            school="Test U",
+            espn_id="999",
+            abbr="TST",
+            conference="Test Conf",
+            anchor_date="2026-11-24",
+            anchor_count=1200,
+        )
+        res = evaluate_team_streak(
+            prog,
+            [
+                {"eventId": "1", "date": "2026-11-25", "opponent": "Alpha", "threePm": 8, "threePa": 20},
+                {"eventId": "2", "date": "2026-11-27", "opponent": "Beta", "threePm": 1, "threePa": 15},
+            ],
+        )
+        self.assertTrue(res["active"])
+        self.assertEqual(res["count"], 1202)
+        self.assertEqual(len(res["closeCalls"]), 1)
+        self.assertEqual(res["closeCalls"][0]["opponent"], "Beta")
+
+        # Now test a 0-for-12 snap
+        snapped = evaluate_team_streak(
+            prog,
+            [
+                {"eventId": "1", "date": "2026-11-25", "opponent": "Alpha", "threePm": 8, "threePa": 20},
+                {"eventId": "2", "date": "2026-11-28", "opponent": "Gamma", "threePm": 0, "threePa": 12},
+            ],
+        )
+        self.assertFalse(snapped["active"])
+        self.assertEqual(snapped["count"], 0)
+        self.assertEqual(snapped["snappedAt"], 1201)
+        self.assertEqual(snapped["snappedOpponent"], "Gamma")
+        self.assertEqual(snapped["snappedLine"], "0–12")
+
+    def test_leaderboard_promotes_teams_when_leader_snaps(self) -> None:
+        import json
+        from ou_bball.ncaa_streaks import NCAA_TRACKED_PROGRAMS, build_ncaa_streaks_leaderboard, evaluate_team_streak
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = os.path.join(tmp, "ncaa.json")
+            teams = []
+            for p in NCAA_TRACKED_PROGRAMS:
+                if p.school == "Duke":
+                    teams.append(
+                        evaluate_team_streak(
+                            p,
+                            [{"eventId": "1", "date": "2026-11-26", "opponent": "Rival", "threePm": 0, "threePa": 14}],
+                        )
+                    )
+                else:
+                    teams.append(evaluate_team_streak(p, []))
+            with open(cache_path, "w", encoding="utf-8") as f:
+                json.dump({"syncedAt": "2026-11-28T20:00:00Z", "teams": teams}, f)
+
+            oak = {"active": True, "count": 1208, "asOfDate": "2026-11-27", "anchorDate": "2026-11-18", "anchorCount": 1206, "gamesSinceAnchor": 2}
+            board = build_ncaa_streaks_leaderboard(oak, cache_path=cache_path)
+            self.assertEqual(len(board["top10"]), 10)
+            self.assertEqual(len(board["snappedTeams"]), 1)
+            self.assertEqual(board["snappedTeams"][0]["school"], "Duke")
+            # Oakland moves up to 3rd behind UNLV and East Tennessee State, and Long Island enters Top 10!
+            self.assertEqual(board["oaklandRank"], 3)
+            self.assertIn("3rd among NCAA D-I", board["ncaaRankNote"])
+            self.assertIn("Long Island", [t["school"] for t in board["top10"]])
+
+
 if __name__ == "__main__":
     unittest.main()

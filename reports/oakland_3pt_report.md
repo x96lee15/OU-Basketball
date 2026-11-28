@@ -3,11 +3,25 @@
 Generated from `oakland_complete_3pt_stats.csv` covering **593** regular-season/postseason games (`2008-09–2026-27`, **592** with play-by-play timing).
 
 ## Active 3-Pointer Streak
-- **Consecutive Games With a Made 3-Pointer:** **1,208** (4th among NCAA D-I (behind UNLV, Duke, and East Tennessee State))
+- **Consecutive Games With a Made 3-Pointer:** **1,208** (4th among NCAA D-I (behind Duke, UNLV, and East Tennessee State))
 - **Last Game Without a 3-Pointer:** `1988-01-30` vs. Wayne State (38.8 years ago)
 - **Historical Note:** UNLV is the only school to make a 3-pointer in every game since the 3-point line was introduced in 1986–87.
 - **Latest Game Extension:** `2026-11-27` at Houston — `7–22` from 3 (1st 3PT: Nassim Mashhour, 1st Half `11:38`)
 - **Verification Anchor:** Official OU Game Notes (`1,206` through `2026-11-18`) + `2` subsequent game(s).
+
+## NCAA Division I Longest Active 3-Point Streaks (Top 10)
+| Rk | School | Conf | Streak | Latest Game | Next Game |
+| ---: | :--- | :--- | ---: | :--- | :--- |
+| 1 | Duke | ACC | **1,309** | `2026-11-25` vs UConn (8–17) | `2026-12-01` vs Florida |
+| 2 | UNLV | Mountain West | **1,302** | Through `2026-11-24` | `2026-11-28` vs UT Rio Grande |
+| 3 | East Tennessee State | SoCon | **1,232** | `2026-11-27` vs Charleston So (2–21) | `2026-11-29` vs Morehead St |
+| 4 | **Oakland** | Horizon League | **1,208** | `2026-11-27` vs Houston (7–22) | `2026-12-02` vs N Kentucky |
+| 5 | Texas | SEC | **1,206** | `2026-11-27` vs Saint Mary's (1–15) | `2026-12-01` vs Louisville |
+| 6 | Pacific | WCC | **1,203** | `2026-11-27` vs UC Davis (13–24) | `2026-12-02` vs Nevada |
+| 7 | Marshall | Sun Belt | **1,139** | `2026-11-28` vs East Texas A&M (12–25) | `2026-12-02` vs UNC Wilmington |
+| 8 | Gonzaga | Pac-12 | **1,137** | `2026-11-27` vs Creighton (10–32) | `2026-12-02` vs Eastern Oregon |
+| 9 | Princeton | Ivy League | **1,118** | `2026-11-28` vs St Thomas (12–29) | `2026-12-03` vs Vermont |
+| 10 | Creighton | Big East | **1,098** | `2026-11-27` vs Gonzaga (9–22) | `2026-11-28` vs Louisville |
 
 ## Key Timing Summary
 - **Fastest 1st 3-Pointer:** `6s` elapsed (0:06)

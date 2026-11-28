@@ -67,6 +67,87 @@ export interface ThreePointStreak {
   ncaaRankNote: string;
 }
 
+export interface NcaaStreakGame {
+  eventId?: string;
+  date: string;
+  opponent: string;
+  location: string;
+  result: 'W' | 'L' | null;
+  score: string | null;
+  threePm: number | null;
+  threePa: number | null;
+}
+
+export interface NcaaNextGame {
+  eventId?: string;
+  date: string;
+  opponent: string;
+  location: string;
+}
+
+export interface NcaaCloseCall {
+  date: string;
+  opponent: string;
+  threePm: number;
+  threePa: number | null;
+  result: 'W' | 'L' | null;
+  score: string | null;
+}
+
+export interface NcaaTrackedTeam {
+  rank?: number;
+  school: string;
+  espnId: string;
+  abbr: string;
+  conference: string;
+  isOakland: boolean;
+  active: boolean;
+  count: number;
+  anchorDate: string;
+  anchorCount: number;
+  gamesSinceAnchor: number;
+  asOfDate: string;
+  lastZeroDate: string | null;
+  lastZeroNote: string;
+  snappedAt: number | null;
+  snappedDate: string | null;
+  snappedOpponent: string | null;
+  snappedLine: string | null;
+  gapToLeader?: number;
+  deltaVsOakland?: number;
+  latestGame: NcaaStreakGame | null;
+  nextGame: NcaaNextGame | null;
+  closeCalls: NcaaCloseCall[];
+  recentGames: NcaaStreakGame[];
+}
+
+export interface NcaaRecentFeedItem {
+  school: string;
+  abbr: string;
+  isOakland: boolean;
+  date: string;
+  opponent: string;
+  location: string;
+  result: 'W' | 'L' | null;
+  score: string | null;
+  threePm: number | null;
+  threePa: number | null;
+  snapped: boolean;
+  closeCall: boolean;
+}
+
+export interface NcaaStreaksPayload {
+  syncedAt: string | null;
+  sourceNote: string;
+  oaklandRank: number | null;
+  ncaaRankNote: string;
+  trackedCount: number;
+  top10: NcaaTrackedTeam[];
+  activeTeams: NcaaTrackedTeam[];
+  snappedTeams: NcaaTrackedTeam[];
+  recentGames: NcaaRecentFeedItem[];
+}
+
 export interface DatasetPayload {
   generatedAt: string;
   asOfDate: string;
@@ -74,6 +155,7 @@ export interface DatasetPayload {
   pbpGames: number;
   seasons: string[];
   streak?: ThreePointStreak;
+  ncaaStreaks?: NcaaStreaksPayload;
   games: GameRecord[];
 }
 

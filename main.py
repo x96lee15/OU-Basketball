@@ -16,10 +16,12 @@ import sys
 from ou_bball.analyzer import analyze_build_dir
 from ou_bball.config import (
     DEFAULT_BUILD_DIR,
+    DEFAULT_NCAA_STREAKS_CACHE,
     DEFAULT_OUTPUT_CSV,
     DEFAULT_REPORT_DIR,
     build_season_list,
 )
+from ou_bball.ncaa_streaks import sync_ncaa_streaks
 from ou_bball.report import generate_reports
 from ou_bball.scraper import scrape_all_seasons
 
@@ -117,9 +119,34 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"Output directory for generated reports (default: {DEFAULT_REPORT_DIR}).",
     )
 
-    p_run = subparsers.add_parser("run", help="Run full pipeline: scrape, analyze, and generate reports.")
+    p_run = subparsers.add_parser("run", help="Run full pipeline: scrape, sync NCAA streaks, analyze, and generate reports.")
     _add_scrape_args(p_run)
     _add_analyze_args(p_run)
+    p_run.add_argument(
+        "--skip-ncaa-streaks",
+        action="store_true",
+        help="Skip fetching live ESPN box scores for other NCAA top-streak programs.",
+    )
+
+    p_streaks = subparsers.add_parser(
+        "streaks",
+        help="Sync live NCAA Division I top active 3-point streaks (ESPN) and refresh reports.",
+    )
+    p_streaks.add_argument(
+        "--csv",
+        default=DEFAULT_OUTPUT_CSV,
+        help=f"Input CSV file path (default: {DEFAULT_OUTPUT_CSV}).",
+    )
+    p_streaks.add_argument(
+        "--report-dir",
+        default=DEFAULT_REPORT_DIR,
+        help=f"Output directory for generated reports (default: {DEFAULT_REPORT_DIR}).",
+    )
+    p_streaks.add_argument(
+        "--no-reports",
+        action="store_true",
+        help="Only update build/ncaa_streaks.json without regenerating reports.",
+    )
 
     return parser
 
@@ -146,6 +173,15 @@ def main(argv: list[str] | None = None) -> int:
             f"\nScrape complete across {len(summaries)} season(s): "
             f"{total_ok} scraped, {total_cached} cached, {total_exh} exhibitions skipped, {total_failed} parse failures."
         )
+        if not getattr(args, "skip_ncaa_streaks", False):
+            try:
+                ncaa_res = sync_ncaa_streaks(cache_path=DEFAULT_NCAA_STREAKS_CACHE)
+                print(
+                    f"NCAA Top Streaks synced: {len(ncaa_res['teams'])} programs checked "
+                    f"(errors={len(ncaa_res.get('errors', []))})."
+                )
+            except Exception as exc:
+                logging.getLogger(__name__).warning("Skipping NCAA streaks sync due to error: %s", exc)
 
     if args.command in ("analyze", "run"):
         report = analyze_build_dir(
@@ -196,6 +232,27 @@ def main(argv: list[str] | None = None) -> int:
             f"  HTML:     {generated.html_path}\n"
             f"  Web JSON: {generated.web_json_path}"
         )
+
+    if args.command == "streaks":
+        ncaa_res = sync_ncaa_streaks(cache_path=DEFAULT_NCAA_STREAKS_CACHE)
+        print(f"\nSynced {len(ncaa_res['teams'])} NCAA D-I active 3-point streak programs:")
+        for idx, t in enumerate(ncaa_res["teams"], 1):
+            status = "ACTIVE" if t["active"] else f"SNAPPED ({t['snappedDate']})"
+            lg = t.get("latestGame")
+            lg_str = f"last: {lg['date']} vs {lg['opponent']} ({lg['threePm']}-{lg.get('threePa', '?')})" if lg else f"anchor: {t['asOfDate']}"
+            print(f"  {idx:2d}. {t['school']:22s} {t['count']:,}  [{status}]  {lg_str}")
+        if not args.no_reports:
+            generated = generate_reports(
+                csv_path=args.csv,
+                report_dir=args.report_dir,
+                build_dir=args.build_dir,
+            )
+            print(
+                f"\nReports refreshed:\n"
+                f"  Markdown: {generated.markdown_path}\n"
+                f"  HTML:     {generated.html_path}\n"
+                f"  Web JSON: {generated.web_json_path}"
+            )
 
     return 0
 
