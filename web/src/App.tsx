@@ -59,6 +59,15 @@ export default function App() {
 
   const stats = useMemo(() => (payload ? computeHeadlineStats(payload.games) : null), [payload]);
 
+  useEffect(() => {
+    if (!selectedGame && !selectedPlayer) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedGame, selectedPlayer]);
+
   const handleSync = async () => {
     setSyncing(true);
     setNotice(null);

@@ -868,15 +868,22 @@ select {
   justify-content: space-between;
   gap: 14px;
   background: hsl(42 22% 98%);
+  flex-shrink: 0;
 }
 
 .drawer-body {
   padding: 20px 22px 36px;
   overflow-y: auto;
-  flex: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.drawer-body > * {
+  flex-shrink: 0;
 }
 
 .dossier-cards {
