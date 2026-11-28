@@ -1,21 +1,21 @@
 # Oakland University Men's Basketball — 3-Point Statistics Report
 
-Generated from `oakland_complete_3pt_stats.csv` covering **592** regular-season/postseason games (`2008-09–2026-27`, **591** with play-by-play timing).
+Generated from `oakland_complete_3pt_stats.csv` covering **593** regular-season/postseason games (`2008-09–2026-27`, **592** with play-by-play timing).
 
 ## Active 3-Pointer Streak
-- **Consecutive Games With a Made 3-Pointer:** **1,207** (4th among NCAA D-I (behind UNLV, Duke, and East Tennessee State))
+- **Consecutive Games With a Made 3-Pointer:** **1,208** (4th among NCAA D-I (behind UNLV, Duke, and East Tennessee State))
 - **Last Game Without a 3-Pointer:** `1988-01-30` vs. Wayne State (38.8 years ago)
 - **Historical Note:** UNLV is the only school to make a 3-pointer in every game since the 3-point line was introduced in 1986–87.
-- **Latest Game Extension:** `2026-11-20` at Purdue — `4–19` from 3 (1st 3PT: Warren Marshall IV, 1st Half `09:24`)
-- **Verification Anchor:** Official OU Game Notes (`1,206` through `2026-11-18`) + `1` subsequent game(s).
+- **Latest Game Extension:** `2026-11-27` at Houston — `7–22` from 3 (1st 3PT: Nassim Mashhour, 1st Half `11:38`)
+- **Verification Anchor:** Official OU Game Notes (`1,206` through `2026-11-18`) + `2` subsequent game(s).
 
 ## Key Timing Summary
 - **Fastest 1st 3-Pointer:** `6s` elapsed (0:06)
 - **Longest Wait for 1st 3-Pointer:** `1626s` elapsed (27:06)
-- **Median / Mean Time to 1st 3-Pointer:** `3:21` median / `4:54` mean
+- **Median / Mean Time to 1st 3-Pointer:** `3:24` median / `4:54` mean
 - **Peak Minute:** Minute `1–2` (**106** games)
-- **First 5 Minutes:** **392** games (**66.3%**)
-- **1st Half vs 2nd Half:** **580** (98.1%) in 1st Half; **11** in 2nd Half (record: `2-9`)
+- **First 5 Minutes:** **392** games (**66.2%**)
+- **1st Half vs 2nd Half:** **581** (98.1%) in 1st Half; **11** in 2nd Half (record: `2-9`)
 
 ## Fastest 1st 3-Pointer Made (Top 5)
 | Elapsed | Half & Clock | Date | Season | Opponent | Player | Score (3PT) |
@@ -85,15 +85,15 @@ Generated from `oakland_complete_3pt_stats.csv` covering **592** regular-season/
 ## Minute-by-Minute Distribution of First 3-Pointer
 | Elapsed Min | Half | Games | W–L | Share | Cumulative |
 | :--- | :--- | ---: | :--- | ---: | ---: |
-| 0–1 | 1st Half | 86 | 57–29 | 14.6% | 14.6% |
-| 1–2 | 1st Half | 106 | 63–43 | 17.9% | 32.5% |
-| 2–3 | 1st Half | 80 | 50–30 | 13.5% | 46.0% |
-| 3–4 | 1st Half | 68 | 36–32 | 11.5% | 57.5% |
-| 4–5 | 1st Half | 52 | 18–34 | 8.8% | 66.3% |
-| 5–6 | 1st Half | 32 | 16–16 | 5.4% | 71.7% |
-| 6–7 | 1st Half | 29 | 19–10 | 4.9% | 76.6% |
-| 7–8 | 1st Half | 25 | 12–13 | 4.2% | 80.9% |
-| 8–9 | 1st Half | 22 | 12–10 | 3.7% | 84.6% |
+| 0–1 | 1st Half | 86 | 57–29 | 14.5% | 14.5% |
+| 1–2 | 1st Half | 106 | 63–43 | 17.9% | 32.4% |
+| 2–3 | 1st Half | 80 | 50–30 | 13.5% | 45.9% |
+| 3–4 | 1st Half | 68 | 36–32 | 11.5% | 57.4% |
+| 4–5 | 1st Half | 52 | 18–34 | 8.8% | 66.2% |
+| 5–6 | 1st Half | 32 | 16–16 | 5.4% | 71.6% |
+| 6–7 | 1st Half | 29 | 19–10 | 4.9% | 76.5% |
+| 7–8 | 1st Half | 25 | 12–13 | 4.2% | 80.7% |
+| 8–9 | 1st Half | 23 | 12–11 | 3.9% | 84.6% |
 | 9–10 | 1st Half | 10 | 6–4 | 1.7% | 86.3% |
 | 10–11 | 1st Half | 16 | 6–10 | 2.7% | 89.0% |
 | 11–12 | 1st Half | 8 | 5–3 | 1.4% | 90.4% |
@@ -136,9 +136,9 @@ Generated from `oakland_complete_3pt_stats.csv` covering **592** regular-season/
 | 17 | Jalen Moore | 13 |
 | 18 | Kendrick Nunn | 12 |
 | 19 | Micah Parrish | 12 |
-| 20 | Xavier Hill-Mais | 12 |
-| 21 | Jack Gohlke | 11 |
-| 22 | Nassim Mashhour | 11 |
+| 20 | Nassim Mashhour | 12 |
+| 21 | Xavier Hill-Mais | 12 |
+| 22 | Jack Gohlke | 11 |
 | 23 | Rocket Watts | 10 |
 | 24 | Osei Price | 9 |
 | 25 | Ryan Bass | 9 |
