@@ -6,6 +6,7 @@ import {
   formatClockRange,
   formatElapsed,
   formatPeriodShort,
+  formatScore,
 } from '../analytics';
 import type { GameRecord } from '../types';
 
@@ -594,9 +595,7 @@ export function TimingHistogramView({
                     <span className={`badge ${g.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 6 }}>
                       {g.result}
                     </span>
-                    <span className="mono">
-                      {g.oaklandScore}–{g.opponentScore}
-                    </span>
+                    <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                   </td>
                   <td className="num mono">
                     {g.oakland3pm}-{g.oakland3pa}

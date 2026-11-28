@@ -41,6 +41,13 @@ export function formatClockRange(min: number): string {
   return `2H ${40 - min}:00–${39 - min}:01`;
 }
 
+export function formatScore(oaklandScore: number | null, opponentScore: number | null): string {
+  if (oaklandScore === null || opponentScore === null) {
+    return `${oaklandScore ?? '—'}–${opponentScore ?? '—'}`;
+  }
+  return `${Math.max(oaklandScore, opponentScore)}–${Math.min(oaklandScore, opponentScore)}`;
+}
+
 export function computeHeadlineStats(games: GameRecord[]) {
   const pbpGames = games.filter((g) => g.pbpAvailable && g.first3ptElapsedSec !== null);
   const byFastest = [...pbpGames].sort(

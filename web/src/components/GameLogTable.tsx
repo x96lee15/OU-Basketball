@@ -4,6 +4,7 @@ import {
   downloadFile,
   formatElapsed,
   formatPeriodShort,
+  formatScore,
   gamesToCsv,
 } from '../analytics';
 import type { GameRecord } from '../types';
@@ -296,9 +297,7 @@ export function GameLogTable({
                       {g.result}
                     </span>
                   )}
-                  <span className="mono">
-                    {g.oaklandScore ?? '—'}–{g.opponentScore ?? '—'}
-                  </span>
+                  <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                 </td>
                 <td className="num mono" style={{ fontWeight: 700 }}>
                   {g.oakland3pm ?? '—'}

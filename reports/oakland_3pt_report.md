@@ -24,48 +24,48 @@ Generated from `oakland_complete_3pt_stats.csv` covering **593** regular-season/
 | 6s | 1st Half `19:54` | `2013-01-03` | `2012-13` | Omaha | Travis Bader | W 91–79 (11–29) |
 | 8s | 1st Half `19:52` | `2009-02-21` | `2008-09` | IUPUI | Drew Maynard | W 81–76 (9–18) |
 | 9s | 1st Half `19:51` | `2010-01-21` | `2009-10` | North Dakota State | Larry Wright | W 85–79 (9–23) |
-| 9s | 1st Half `19:51` | `2020-01-05` | `2019-20` | Northern Kentucky | Tray Maddox Jr. | L 64–75 (7–23) |
+| 9s | 1st Half `19:51` | `2020-01-05` | `2019-20` | Northern Kentucky | Tray Maddox Jr. | L 75–64 (7–23) |
 
 ## Longest Wait Before 1st 3-Pointer (Top 5)
 | Elapsed | Half & Clock | Date | Season | Opponent | Player | Score (3PT) |
 | ---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| 27:06 (1626s) | 2nd Half `12:54` | `2018-02-02` | `2017-18` | UIC | Martez Walker | L 73–79 (3–22) |
-| 26:00 (1560s) | 2nd Half `14:00` | `2013-01-05` | `2012-13` | Alabama | Duke Mondy | L 45–65 (2–10) |
+| 27:06 (1626s) | 2nd Half `12:54` | `2018-02-02` | `2017-18` | UIC | Martez Walker | L 79–73 (3–22) |
+| 26:00 (1560s) | 2nd Half `14:00` | `2013-01-05` | `2012-13` | Alabama | Duke Mondy | L 65–45 (2–10) |
 | 24:06 (1446s) | 2nd Half `15:54` | `2016-01-10` | `2015-16` | UIC | Max Hooper | W 86–61 (4–16) |
-| 22:54 (1374s) | 2nd Half `17:06` | `2019-01-31` | `2018-19` | Youngstown State | Jaevin Cumberland | L 74–75 (3–28) |
-| 22:21 (1341s) | 2nd Half `17:39` | `2012-11-23` | `2012-13` | Michigan State | Travis Bader | L 52–70 (3–21) |
+| 22:54 (1374s) | 2nd Half `17:06` | `2019-01-31` | `2018-19` | Youngstown State | Jaevin Cumberland | L 75–74 (3–28) |
+| 22:21 (1341s) | 2nd Half `17:39` | `2012-11-23` | `2012-13` | Michigan State | Travis Bader | L 70–52 (3–21) |
 
 ## Games With Only 1 Made 3-Pointer (2 games)
 | Date | Season | Location | Opponent | Result | 3PT | Made By | Half & Clock |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `2022-01-22` | `2021-22` | Away | Green Bay | W 68–61 | 1–10 | Blake Lampman | 1st Half `07:15` |
-| `2025-02-21` | `2024-25` | Away | Purdue Fort Wayne | L 66–80 | 1–21 | DQ Cole | 1st Half `19:08` |
+| `2025-02-21` | `2024-25` | Away | Purdue Fort Wayne | L 80–66 | 1–21 | DQ Cole | 1st Half `19:08` |
 
 ## Most 3-Pointers Made in a Game (Top 5)
 | 3PM–3PA | 3P% | Date | Season | Location | Opponent | Score |
 | :--- | ---: | :--- | :--- | :--- | :--- | :--- |
-| **18–34** | 52.9% | `2020-12-13` | `2020-21` | Away | Michigan State | L 91–109 |
-| **18–38** | 47.4% | `2018-12-16` | `2018-19` | Away | Hartford | L 82–87 |
-| **17–37** | 45.9% | `2020-12-05` | `2020-21` | Away | Oklahoma State | L 71–84 |
+| **18–34** | 52.9% | `2020-12-13` | `2020-21` | Away | Michigan State | L 109–91 |
+| **18–38** | 47.4% | `2018-12-16` | `2018-19` | Away | Hartford | L 87–82 |
+| **17–37** | 45.9% | `2020-12-05` | `2020-21` | Away | Oklahoma State | L 84–71 |
 | **16–30** | 53.3% | `2013-02-09` | `2012-13` | Home | South Dakota State | W 88–83 |
 | **16–38** | 42.1% | `2010-12-20` | `2010-11` | Home | Rochester Christian | W 103–79 |
 
 ## Most Consecutive Made 3-Pointers in a Game (Team — Top 5)
 | Streak | Date | Season | Opponent | Score | Final 3PT | Window |
 | ---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **8** | `2013-11-26` | `2013-14` | Western Michigan | L 88–99 | 10–26 | `1H 15:59 -> 1H 08:17` |
+| **8** | `2013-11-26` | `2013-14` | Western Michigan | L 99–88 | 10–26 | `1H 15:59 -> 1H 08:17` |
 | **7** | `2012-02-23` | `2011-12` | Kansas City | W 89–56 | 10–22 | `1H 10:32 -> 1H 03:42` |
 | **7** | `2015-02-22` | `2014-15` | UIC | W 81–56 | 15–28 | `1H 08:36 -> 1H 04:23` |
-| **7** | `2018-11-25` | `2018-19` | Northern Illinois | L 72–92 | 12–26 | `1H 06:49 -> 1H 00:00` |
+| **7** | `2018-11-25` | `2018-19` | Northern Illinois | L 92–72 | 12–26 | `1H 06:49 -> 1H 00:00` |
 | **6** | `2013-01-24` | `2012-13` | IUPUI | W 89–71 | 14–30 | `1H 00:58 -> 2H 16:11` |
 
 ## Most Consecutive Missed 3-Pointers in a Game (Team — Top 5)
 | Streak | Date | Season | Opponent | Score | Final 3PT | Window |
 | ---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **19** | `2020-11-26` | `2020-21` | Toledo | L 53–80 | 2–23 | `1H 16:09 -> 2H 02:38` |
-| **19** | `2025-02-21` | `2024-25` | Purdue Fort Wayne | L 66–80 | 1–21 | `1H 17:29 -> 2H 00:31` |
-| **17** | `2014-01-08` | `2013-14` | Milwaukee | L 75–84 | 3–25 | `1H 05:28 -> 2H 00:03` |
-| **15** | `2013-11-26` | `2013-14` | Western Michigan | L 88–99 | 10–26 | `1H 07:29 -> 2H 05:44` |
+| **19** | `2020-11-26` | `2020-21` | Toledo | L 80–53 | 2–23 | `1H 16:09 -> 2H 02:38` |
+| **19** | `2025-02-21` | `2024-25` | Purdue Fort Wayne | L 80–66 | 1–21 | `1H 17:29 -> 2H 00:31` |
+| **17** | `2014-01-08` | `2013-14` | Milwaukee | L 84–75 | 3–25 | `1H 05:28 -> 2H 00:03` |
+| **15** | `2013-11-26` | `2013-14` | Western Michigan | L 99–88 | 10–26 | `1H 07:29 -> 2H 05:44` |
 | **15** | `2017-12-09` | `2017-18` | Chicago State | W 82–50 | 4–23 | `1H 11:21 -> 2H 06:11` |
 
 ## Individual Single-Game 3-Point Streaks

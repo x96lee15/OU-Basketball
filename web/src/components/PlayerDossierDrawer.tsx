@@ -1,6 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import { computePlayerSummaries, formatElapsed, formatPeriodShort } from '../analytics';
+import { computePlayerSummaries, formatElapsed, formatPeriodShort, formatScore } from '../analytics';
 import type { GameRecord } from '../types';
 
 interface PlayerDossierDrawerProps {
@@ -132,9 +132,7 @@ export function PlayerDossierDrawer({
                         <span className={`badge ${g.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 6 }}>
                           {g.result}
                         </span>
-                        <span className="mono">
-                          {g.oaklandScore}–{g.opponentScore}
-                        </span>
+                        <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                       </td>
                       <td className="num mono">
                         {formatPeriodShort(g.first3ptPeriod)} {g.first3ptClock}{' '}

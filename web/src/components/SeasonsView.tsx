@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { computeHeadlineStats, computeSeasonSummaries, formatElapsed } from '../analytics';
+import { computeHeadlineStats, computeSeasonSummaries, formatElapsed, formatScore } from '../analytics';
 import type { GameRecord } from '../types';
 
 type MetricKey = 'avg3pm' | 'pct3p' | 'avg3pa' | 'medianFirst3Sec';
@@ -275,9 +275,7 @@ export function SeasonsView({ games, onSelectSeason, onSelectGame }: SeasonsView
                     <span className={`badge ${g.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 6 }}>
                       {g.result}
                     </span>
-                    <span className="mono">
-                      {g.oaklandScore}–{g.opponentScore}
-                    </span>
+                    <span className="mono">{formatScore(g.oaklandScore, g.opponentScore)}</span>
                   </td>
                 </tr>
               ))}

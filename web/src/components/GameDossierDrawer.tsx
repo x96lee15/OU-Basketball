@@ -1,6 +1,6 @@
 import { ExternalLink, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { formatElapsed, formatPeriodLabel, formatPeriodShort } from '../analytics';
+import { formatElapsed, formatPeriodLabel, formatPeriodShort, formatScore } from '../analytics';
 import type { GameRecord } from '../types';
 
 interface GameDossierDrawerProps {
@@ -55,9 +55,7 @@ export function GameDossierDrawer({ game, onClose, onSelectPlayer }: GameDossier
             <div style={{ marginTop: 6, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
               <span className="mono">{game.gameDate}</span> · Season{' '}
               <span className="mono">{game.season}</span> · {game.location} · Final{' '}
-              <strong className="mono">
-                {game.oaklandScore ?? '—'}–{game.opponentScore ?? '—'}
-              </strong>
+              <strong className="mono">{formatScore(game.oaklandScore, game.opponentScore)}</strong>
             </div>
           </div>
 

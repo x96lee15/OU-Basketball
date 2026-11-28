@@ -49,6 +49,16 @@ def _fmt_period_label(period: str) -> str:
     return period or ""
 
 
+def _fmt_score(oak_score: Any, opp_score: Any, sep: str = "–") -> str:
+    """Format a game score with the higher (winning) score first (e.g., 81–45)."""
+    try:
+        a = int(oak_score)
+        b = int(opp_score)
+        return f"{max(a, b)}{sep}{min(a, b)}"
+    except (TypeError, ValueError):
+        return f"{oak_score}{sep}{opp_score}"
+
+
 def compute_three_point_streak(rows: list[dict[str, str]]) -> dict[str, Any]:
     """Compute Oakland's live consecutive-games-with-a-3-pointer streak.
 
@@ -381,7 +391,7 @@ def render_markdown_report(data: dict[str, Any]) -> str:
         lines.append(
             f"| {r['First_3Pt_Elapsed_Sec']}s | {_fmt_period_label(r['First_3Pt_Period'])} `{r['First_3Pt_Clock']}` | "
             f"`{r['Game_Date']}` | `{r['Season']}` | {r['Opponent']} | {r['First_3Pt_Player']} | "
-            f"{r['Result']} {r['Oakland_Score']}–{r['Opponent_Score']} ({r['Oakland_3PM']}–{r['Oakland_3PA']}) |"
+            f"{r['Result']} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'])} ({r['Oakland_3PM']}–{r['Oakland_3PA']}) |"
         )
 
     lines.extend([
@@ -395,7 +405,7 @@ def render_markdown_report(data: dict[str, Any]) -> str:
         lines.append(
             f"| {_fmt_elapsed(sec)} ({sec}s) | {_fmt_period_label(r['First_3Pt_Period'])} `{r['First_3Pt_Clock']}` | "
             f"`{r['Game_Date']}` | `{r['Season']}` | {r['Opponent']} | {r['First_3Pt_Player']} | "
-            f"{r['Result']} {r['Oakland_Score']}–{r['Opponent_Score']} ({r['Oakland_3PM']}–{r['Oakland_3PA']}) |"
+            f"{r['Result']} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'])} ({r['Oakland_3PM']}–{r['Oakland_3PA']}) |"
         )
 
     lines.extend([
@@ -407,7 +417,7 @@ def render_markdown_report(data: dict[str, Any]) -> str:
     for r in data["one_three_games"]:
         lines.append(
             f"| `{r['Game_Date']}` | `{r['Season']}` | {r['Location']} | {r['Opponent']} | "
-            f"{r['Result']} {r['Oakland_Score']}–{r['Opponent_Score']} | {r['Oakland_3PM']}–{r['Oakland_3PA']} | "
+            f"{r['Result']} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'])} | {r['Oakland_3PM']}–{r['Oakland_3PA']} | "
             f"{r['First_3Pt_Player']} | {_fmt_period_label(r['First_3Pt_Period'])} `{r['First_3Pt_Clock']}` |"
         )
 
@@ -421,7 +431,7 @@ def render_markdown_report(data: dict[str, Any]) -> str:
         pct_str = f"{float(r['Oakland_3P_Pct']) * 100:.1f}%" if r.get("Oakland_3P_Pct") else ""
         lines.append(
             f"| **{r['Oakland_3PM']}–{r['Oakland_3PA']}** | {pct_str} | `{r['Game_Date']}` | `{r['Season']}` | "
-            f"{r['Location']} | {r['Opponent']} | {r['Result']} {r['Oakland_Score']}–{r['Opponent_Score']} |"
+            f"{r['Location']} | {r['Opponent']} | {r['Result']} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'])} |"
         )
 
     if data["team_make_streaks"]:
@@ -434,7 +444,7 @@ def render_markdown_report(data: dict[str, Any]) -> str:
         for r in data["team_make_streaks"][:5]:
             lines.append(
                 f"| **{r['Max_Consecutive_3PM']}** | `{r['Game_Date']}` | `{r['Season']}` | {r['Opponent']} | "
-                f"{r['Result']} {r['Oakland_Score']}–{r['Opponent_Score']} | {r['Oakland_3PM']}–{r['Oakland_3PA']} | "
+                f"{r['Result']} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'])} | {r['Oakland_3PM']}–{r['Oakland_3PA']} | "
                 f"`{r.get('Max_Consecutive_3PM_Window', '')}` |"
             )
 
@@ -448,7 +458,7 @@ def render_markdown_report(data: dict[str, Any]) -> str:
         for r in data["team_miss_streaks"][:5]:
             lines.append(
                 f"| **{r['Max_Consecutive_3PMiss']}** | `{r['Game_Date']}` | `{r['Season']}` | {r['Opponent']} | "
-                f"{r['Result']} {r['Oakland_Score']}–{r['Opponent_Score']} | {r['Oakland_3PM']}–{r['Oakland_3PA']} | "
+                f"{r['Result']} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'])} | {r['Oakland_3PM']}–{r['Oakland_3PA']} | "
                 f"`{r.get('Max_Consecutive_3PMiss_Window', '')}` |"
             )
 
@@ -520,7 +530,7 @@ def render_html_report(data: dict[str, Any]) -> str:
     one_rows_html = "\n".join(
         f"<tr><td>{html_lib.escape(r['Game_Date'])}</td><td>{html_lib.escape(r['Season'])}</td>"
         f"<td>{html_lib.escape(r['Location'])}</td><td>{html_lib.escape(r['Opponent'])}</td>"
-        f"<td>{html_lib.escape(r['Result'])} {r['Oakland_Score']}-{r['Opponent_Score']}</td>"
+        f"<td>{html_lib.escape(r['Result'])} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'], '-')}</td>"
         f"<td>{r['Oakland_3PM']}-{r['Oakland_3PA']}</td>"
         f"<td>{html_lib.escape(r['First_3Pt_Player'])} ({_fmt_period_label(r['First_3Pt_Period'])} {r['First_3Pt_Clock']})</td></tr>"
         for r in data["one_three_games"]
@@ -533,14 +543,14 @@ def render_html_report(data: dict[str, Any]) -> str:
 
     team_make_rows_html = "\n".join(
         f"<tr><td class='num'><strong>{r['Max_Consecutive_3PM']}</strong></td><td>{html_lib.escape(r['Game_Date'])}</td>"
-        f"<td>{html_lib.escape(r['Opponent'])}</td><td>{html_lib.escape(r['Result'])} {r['Oakland_Score']}-{r['Opponent_Score']}</td>"
+        f"<td>{html_lib.escape(r['Opponent'])}</td><td>{html_lib.escape(r['Result'])} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'], '-')}</td>"
         f"<td class='mono'>{r['Oakland_3PM']}-{r['Oakland_3PA']}</td><td class='mono'>{html_lib.escape(r.get('Max_Consecutive_3PM_Window', ''))}</td></tr>"
         for r in data["team_make_streaks"][:6]
     )
 
     team_miss_rows_html = "\n".join(
         f"<tr><td class='num'><strong>{r['Max_Consecutive_3PMiss']}</strong></td><td>{html_lib.escape(r['Game_Date'])}</td>"
-        f"<td>{html_lib.escape(r['Opponent'])}</td><td>{html_lib.escape(r['Result'])} {r['Oakland_Score']}-{r['Opponent_Score']}</td>"
+        f"<td>{html_lib.escape(r['Opponent'])}</td><td>{html_lib.escape(r['Result'])} {_fmt_score(r['Oakland_Score'], r['Opponent_Score'], '-')}</td>"
         f"<td class='mono'>{r['Oakland_3PM']}-{r['Oakland_3PA']}</td><td class='mono'>{html_lib.escape(r.get('Max_Consecutive_3PMiss_Window', ''))}</td></tr>"
         for r in data["team_miss_streaks"][:6]
     )

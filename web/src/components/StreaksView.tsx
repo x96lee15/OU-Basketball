@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { computeInGameStreaks } from '../analytics';
+import { computeInGameStreaks, formatScore } from '../analytics';
 import type { GameRecord } from '../types';
 
 interface StreaksViewProps {
@@ -141,7 +141,7 @@ export function StreaksView({ games, onSelectGame, onSelectPlayer }: StreaksView
                       <span className={`badge ${g.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 5 }}>
                         {g.result}
                       </span>
-                      {g.oaklandScore}–{g.opponentScore}
+                      {formatScore(g.oaklandScore, g.opponentScore)}
                     </td>
                     <td className="num mono">
                       {g.oakland3pm}-{g.oakland3pa}
@@ -187,7 +187,7 @@ export function StreaksView({ games, onSelectGame, onSelectPlayer }: StreaksView
                       <span className={`badge ${g.result === 'W' ? 'win' : 'loss'}`} style={{ marginRight: 5 }}>
                         {g.result}
                       </span>
-                      {g.oaklandScore}–{g.opponentScore}
+                      {formatScore(g.oaklandScore, g.opponentScore)}
                     </td>
                     <td className="num mono">
                       {g.oakland3pm}-{g.oakland3pa}
