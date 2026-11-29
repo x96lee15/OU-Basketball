@@ -18,6 +18,7 @@ from ou_bball.config import (
     DEFAULT_NCAA_STREAKS_CACHE,
     DEFAULT_OUTPUT_CSV,
     DEFAULT_REPORT_DIR,
+    DEFAULT_ROSTER_CACHE,
     DEFAULT_WEB_DATA_JSON,
     STREAK_ANCHOR_COUNT,
     STREAK_ANCHOR_DATE,
@@ -27,6 +28,7 @@ from ou_bball.config import (
 )
 from ou_bball.ncaa_streaks import build_ncaa_streaks_leaderboard
 from ou_bball.normalize import normalize_player_name
+from ou_bball.roster import build_roster_lookup, canonical_roster_key, load_current_roster
 
 
 @dataclass
@@ -231,6 +233,7 @@ def compute_report_data(
     csv_path: str = DEFAULT_OUTPUT_CSV,
     build_dir: str = DEFAULT_BUILD_DIR,
     ncaa_cache_path: str = DEFAULT_NCAA_STREAKS_CACHE,
+    roster_cache_path: str = DEFAULT_ROSTER_CACHE,
 ) -> dict[str, Any]:
     """Read the exported CSV and compute all summary records, player counts, and histogram bins."""
     with open(csv_path, "r", encoding="utf-8") as f:
@@ -351,6 +354,7 @@ def compute_report_data(
         oakland_recent_games=_oakland_recent_games_for_streak(rows),
     )
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
+    current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
 
     return {
         "total_games": len(rows),
@@ -358,6 +362,7 @@ def compute_report_data(
         "season_span": season_span,
         "streak": streak,
         "ncaa_streaks": ncaa_streaks,
+        "current_roster": current_roster,
         "team_make_streaks": team_make_streaks,
         "team_miss_streaks": team_miss_streaks,
         "player_make_streaks": player_make_streaks,
@@ -570,14 +575,36 @@ def render_markdown_report(data: dict[str, Any]) -> str:
         )
 
     players = data["player_leaderboard"]
+    roster = data.get("current_roster") or {}
+    roster_season = roster.get("season") or "2026-27"
+    roster_lookup = build_roster_lookup(roster)
     lines.extend([
         "",
         f"## Players by Total First 3-Pointers Made ({len(players)} players)",
-        "| Rank | Player | First 3s |",
-        "| ---: | :--- | ---: |",
+        "| Rank | Player | First 3s | Roster Status |",
+        "| ---: | :--- | ---: | :--- |",
     ])
     for idx, (player, cnt) in enumerate(players, 1):
-        lines.append(f"| {idx} | {player} | {cnt} |")
+        rp = roster_lookup.get(canonical_roster_key(player))
+        if rp:
+            meta_parts = [p for p in [f"#{rp['jersey']}" if rp.get("jersey") else "", rp.get("position") or "", rp.get("classYear") or ""] if p]
+            meta = f" ({' · '.join(meta_parts)})" if meta_parts else ""
+            status = f"**Current {roster_season} Roster**{meta}"
+        else:
+            status = ""
+        lines.append(f"| {idx} | {player} | {cnt} | {status} |")
+
+    roster_players = roster.get("players") or []
+    if roster_players:
+        roster_list_str = ", ".join(
+            f"{p['name']}" + (f" (#{p['jersey']})" if p.get("jersey") else "")
+            for p in roster_players
+        )
+        lines.extend([
+            "",
+            f"### Current {roster_season} OU Roster ({len(roster_players)} players)",
+            f"{roster_list_str}.",
+        ])
 
     lines.append("")
     return "\n".join(lines)
@@ -615,10 +642,27 @@ def render_html_report(data: dict[str, Any]) -> str:
         for r in data["one_three_games"]
     )
 
-    player_rows_html = "\n".join(
-        f"<tr><td class='num'>{idx}</td><td>{html_lib.escape(name)}</td><td class='num'><strong>{cnt}</strong></td></tr>"
-        for idx, (name, cnt) in enumerate(data["player_leaderboard"], 1)
-    )
+    roster = data.get("current_roster") or {}
+    roster_season = roster.get("season") or "2026-27"
+    roster_lookup = build_roster_lookup(roster)
+
+    player_rows_parts: list[str] = []
+    for idx, (name, cnt) in enumerate(data["player_leaderboard"], 1):
+        rp = roster_lookup.get(canonical_roster_key(name))
+        is_cur = "1" if rp else "0"
+        badge = ""
+        if rp:
+            meta_parts = [p for p in [f"#{rp['jersey']}" if rp.get("jersey") else "", rp.get("position") or "", rp.get("classYear") or ""] if p]
+            title_attr = html_lib.escape(" · ".join(meta_parts)) if meta_parts else f"Current {roster_season} OU Roster"
+            badge = (
+                f" <span title=\"{title_attr}\" style=\"display:inline-block;margin-left:6px;padding:1px 6px;"
+                f"border-radius:999px;font-size:11px;font-weight:700;background:rgba(197,163,73,0.2);"
+                f"color:#8c6d1f;\">{html_lib.escape(roster_season)} Roster</span>"
+            )
+        player_rows_parts.append(
+            f"<tr data-current='{is_cur}'><td class='num'>{idx}</td><td>{html_lib.escape(name)}{badge}</td><td class='num'><strong>{cnt}</strong></td></tr>"
+        )
+    player_rows_html = "\n".join(player_rows_parts)
 
     team_make_rows_html = "\n".join(
         f"<tr><td class='num'><strong>{r['Max_Consecutive_3PM']}</strong></td><td>{html_lib.escape(r['Game_Date'])}</td>"
@@ -837,7 +881,10 @@ def render_html_report(data: dict[str, Any]) -> str:
     <div class="card">
       <div class="toolbar">
         <h2 style="margin:0">First 3-Pointer Leaderboard ({len(data['player_leaderboard'])} players)</h2>
-        <input id="player-filter" class="search" type="search" placeholder="Filter player..." />
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label class="chk"><input id="chk-current-roster" type="checkbox" /> Current {html_lib.escape(roster_season)} Roster Only</label>
+          <input id="player-filter" class="search" type="search" placeholder="Filter player..." />
+        </div>
       </div>
       <div class="table-scroll">
         <table id="player-table">
@@ -1025,13 +1072,18 @@ def render_html_report(data: dict[str, Any]) -> str:
       render();
     }});
 
-    document.getElementById("player-filter").addEventListener("input", (e) => {{
-      const q = e.target.value.trim().toLowerCase();
+    function filterPlayers() {{
+      const q = document.getElementById("player-filter").value.trim().toLowerCase();
+      const onlyCurrent = document.getElementById("chk-current-roster").checked;
       document.querySelectorAll("#player-table tbody tr").forEach(tr => {{
         const name = tr.children[1].textContent.toLowerCase();
-        tr.style.display = name.includes(q) ? "" : "none";
+        const isCurrent = tr.getAttribute("data-current") === "1";
+        const ok = name.includes(q) && (!onlyCurrent || isCurrent);
+        tr.style.display = ok ? "" : "none";
       }});
-    }});
+    }}
+    document.getElementById("player-filter").addEventListener("input", filterPlayers);
+    document.getElementById("chk-current-roster").addEventListener("change", filterPlayers);
 
     render();
     updateDetail(activeIdx);
@@ -1089,6 +1141,7 @@ def export_web_dataset(
     build_dir: str = DEFAULT_BUILD_DIR,
     web_json_path: str = DEFAULT_WEB_DATA_JSON,
     ncaa_cache_path: str = DEFAULT_NCAA_STREAKS_CACHE,
+    roster_cache_path: str = DEFAULT_ROSTER_CACHE,
 ) -> str:
     """Export a clean JSON bundle consumed by the GrizzThree React web dashboard."""
     with open(csv_path, "r", encoding="utf-8") as f:
@@ -1149,6 +1202,7 @@ def export_web_dataset(
         oakland_recent_games=_oakland_recent_games_for_streak(rows),
     )
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
+    current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "asOfDate": max((g["gameDate"] for g in games), default=""),
@@ -1157,6 +1211,7 @@ def export_web_dataset(
         "seasons": seasons,
         "streak": streak,
         "ncaaStreaks": ncaa_streaks,
+        "currentRoster": current_roster,
         "games": games,
     }
 
@@ -1175,9 +1230,15 @@ def generate_reports(
     build_dir: str = DEFAULT_BUILD_DIR,
     web_json_path: Optional[str] = DEFAULT_WEB_DATA_JSON,
     ncaa_cache_path: str = DEFAULT_NCAA_STREAKS_CACHE,
+    roster_cache_path: str = DEFAULT_ROSTER_CACHE,
 ) -> GeneratedReports:
     """Generate Markdown, standalone HTML, and web app JSON reports from the CSV."""
-    data = compute_report_data(csv_path, build_dir=build_dir, ncaa_cache_path=ncaa_cache_path)
+    data = compute_report_data(
+        csv_path,
+        build_dir=build_dir,
+        ncaa_cache_path=ncaa_cache_path,
+        roster_cache_path=roster_cache_path,
+    )
     os.makedirs(report_dir, exist_ok=True)
 
     md_path = os.path.join(report_dir, "oakland_3pt_report.md")
@@ -1196,6 +1257,7 @@ def generate_reports(
             build_dir=build_dir,
             web_json_path=web_json_path,
             ncaa_cache_path=ncaa_cache_path,
+            roster_cache_path=roster_cache_path,
         )
 
     return GeneratedReports(

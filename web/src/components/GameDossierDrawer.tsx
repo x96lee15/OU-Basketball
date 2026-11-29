@@ -1,16 +1,26 @@
 import { ExternalLink, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { formatElapsed, formatPeriodLabel, formatPeriodShort, formatScore } from '../analytics';
-import type { GameRecord } from '../types';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  buildRosterLookup,
+  canonicalPlayerKey,
+  formatElapsed,
+  formatPeriodLabel,
+  formatPeriodShort,
+  formatRosterMeta,
+  formatScore,
+} from '../analytics';
+import type { CurrentRosterPayload, GameRecord } from '../types';
 
 interface GameDossierDrawerProps {
   game: GameRecord | null;
+  currentRoster?: CurrentRosterPayload;
   onClose: () => void;
   onSelectPlayer: (player: string) => void;
 }
 
-export function GameDossierDrawer({ game, onClose, onSelectPlayer }: GameDossierDrawerProps) {
+export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer }: GameDossierDrawerProps) {
   const [shotFilter, setShotFilter] = useState<'oakland' | 'all' | 'made'>('oakland');
+  const rosterLookup = useMemo(() => buildRosterLookup(currentRoster), [currentRoster]);
 
   useEffect(() => {
     if (!game) return;
@@ -208,7 +218,18 @@ export function GameDossierDrawer({ game, onClose, onSelectPlayer }: GameDossier
                             {ev.side === 'oakland' ? 'Oakland' : game.opponent}
                           </span>
                         </td>
-                        <td style={{ fontWeight: ev.made ? 700 : 500 }}>{ev.player}</td>
+                        <td style={{ fontWeight: ev.made ? 700 : 500 }}>
+                          {ev.player}
+                          {ev.side === 'oakland' && rosterLookup.has(canonicalPlayerKey(ev.player)) && (
+                            <span
+                              className="badge gold"
+                              style={{ marginLeft: 6, fontSize: 10 }}
+                              title={`Current ${currentRoster?.season ?? '2026-27'} OU Roster (${formatRosterMeta(rosterLookup.get(canonicalPlayerKey(ev.player))!)})`}
+                            >
+                              Current
+                            </span>
+                          )}
+                        </td>
                         <td>
                           <span className={`shot-dot ${ev.made ? 'made' : 'missed'}`} />
                           {ev.made ? 'Made 3PT' : 'Missed 3PT'}

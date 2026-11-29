@@ -148,6 +148,20 @@ export interface NcaaStreaksPayload {
   recentGames: NcaaRecentFeedItem[];
 }
 
+export interface RosterPlayer {
+  name: string;
+  jersey: string | null;
+  position: string | null;
+  classYear: string | null;
+}
+
+export interface CurrentRosterPayload {
+  season: string;
+  syncedAt: string | null;
+  source: string;
+  players: RosterPlayer[];
+}
+
 export interface DatasetPayload {
   generatedAt: string;
   asOfDate: string;
@@ -156,6 +170,7 @@ export interface DatasetPayload {
   seasons: string[];
   streak?: ThreePointStreak;
   ncaaStreaks?: NcaaStreaksPayload;
+  currentRoster?: CurrentRosterPayload;
   games: GameRecord[];
 }
 

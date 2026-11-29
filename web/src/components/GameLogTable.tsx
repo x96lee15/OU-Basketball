@@ -1,13 +1,16 @@
 import { ArrowDown, ArrowUp, Download, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
+  buildRosterLookup,
+  canonicalPlayerKey,
   downloadFile,
   formatElapsed,
   formatPeriodShort,
+  formatRosterMeta,
   formatScore,
   gamesToCsv,
 } from '../analytics';
-import type { GameRecord } from '../types';
+import type { CurrentRosterPayload, GameRecord } from '../types';
 
 type SortKey =
   | 'gameDate'
@@ -27,6 +30,7 @@ interface GameLogTableProps {
   games: GameRecord[];
   seasons: string[];
   seasonFilter: string;
+  currentRoster?: CurrentRosterPayload;
   onSeasonFilterChange: (season: string) => void;
   onSelectGame: (game: GameRecord) => void;
   onSelectPlayer: (player: string) => void;
@@ -36,10 +40,12 @@ export function GameLogTable({
   games,
   seasons,
   seasonFilter,
+  currentRoster,
   onSeasonFilterChange,
   onSelectGame,
   onSelectPlayer,
 }: GameLogTableProps) {
+  const rosterLookup = useMemo(() => buildRosterLookup(currentRoster), [currentRoster]);
   const [search, setSearch] = useState('');
   const [location, setLocation] = useState<'All' | 'Home' | 'Away' | 'Neutral'>('All');
   const [result, setResult] = useState<'All' | 'W' | 'L'>('All');
@@ -331,25 +337,36 @@ export function GameLogTable({
                 </td>
                 <td>
                   {g.first3ptPlayer ? (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectPlayer(g.first3ptPlayer!);
-                      }}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        padding: 0,
-                        color: 'var(--accent-gold)',
-                        fontWeight: 600,
-                        cursor: 'pointer',
-                        textDecoration: 'underline',
-                        textUnderlineOffset: 2,
-                      }}
-                    >
-                      {g.first3ptPlayer}
-                    </button>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectPlayer(g.first3ptPlayer!);
+                        }}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          padding: 0,
+                          color: 'var(--accent-gold)',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          textDecoration: 'underline',
+                          textUnderlineOffset: 2,
+                        }}
+                      >
+                        {g.first3ptPlayer}
+                      </button>
+                      {rosterLookup.has(canonicalPlayerKey(g.first3ptPlayer)) && (
+                        <span
+                          className="badge gold"
+                          style={{ fontSize: 10 }}
+                          title={`Current ${currentRoster?.season ?? '2026-27'} OU Roster (${formatRosterMeta(rosterLookup.get(canonicalPlayerKey(g.first3ptPlayer))!)})`}
+                        >
+                          Current
+                        </span>
+                      )}
+                    </span>
                   ) : (
                     <span style={{ color: 'var(--ink-muted)' }}>Box score only</span>
                   )}

@@ -1,11 +1,36 @@
 import type {
+  CurrentRosterPayload,
   GameRecord,
   MinuteBin,
   PlayerGameStreak,
   PlayerSummary,
+  RosterPlayer,
   SeasonSummary,
   TimingBucket,
 } from './types';
+
+export function canonicalPlayerKey(name: string | null | undefined): string {
+  if (!name) return '';
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+export function buildRosterLookup(roster?: CurrentRosterPayload): Map<string, RosterPlayer> {
+  const map = new Map<string, RosterPlayer>();
+  for (const p of roster?.players ?? []) {
+    if (p.name) {
+      map.set(canonicalPlayerKey(p.name), p);
+    }
+  }
+  return map;
+}
+
+export function formatRosterMeta(p: RosterPlayer): string {
+  const parts: string[] = [];
+  if (p.jersey) parts.push(`#${p.jersey}`);
+  if (p.position) parts.push(p.position);
+  if (p.classYear) parts.push(p.classYear);
+  return parts.join(' · ');
+}
 
 export function formatElapsed(sec: number | null): string {
   if (sec === null || Number.isNaN(sec)) return '—';

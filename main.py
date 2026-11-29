@@ -19,10 +19,12 @@ from ou_bball.config import (
     DEFAULT_NCAA_STREAKS_CACHE,
     DEFAULT_OUTPUT_CSV,
     DEFAULT_REPORT_DIR,
+    DEFAULT_ROSTER_CACHE,
     build_season_list,
 )
 from ou_bball.ncaa_streaks import sync_ncaa_streaks
 from ou_bball.report import generate_reports
+from ou_bball.roster import sync_current_roster
 from ou_bball.scraper import scrape_all_seasons
 
 
@@ -148,6 +150,26 @@ def build_parser() -> argparse.ArgumentParser:
         help="Only update build/ncaa_streaks.json without regenerating reports.",
     )
 
+    p_roster = subparsers.add_parser(
+        "roster",
+        help="Sync Oakland's current Men's Basketball roster and refresh reports.",
+    )
+    p_roster.add_argument(
+        "--csv",
+        default=DEFAULT_OUTPUT_CSV,
+        help=f"Input CSV file path (default: {DEFAULT_OUTPUT_CSV}).",
+    )
+    p_roster.add_argument(
+        "--report-dir",
+        default=DEFAULT_REPORT_DIR,
+        help=f"Output directory for generated reports (default: {DEFAULT_REPORT_DIR}).",
+    )
+    p_roster.add_argument(
+        "--no-reports",
+        action="store_true",
+        help="Only update build/current_roster.json without regenerating reports.",
+    )
+
     return parser
 
 
@@ -182,6 +204,11 @@ def main(argv: list[str] | None = None) -> int:
                 )
             except Exception as exc:
                 logging.getLogger(__name__).warning("Skipping NCAA streaks sync due to error: %s", exc)
+        try:
+            roster_res = sync_current_roster(cache_path=DEFAULT_ROSTER_CACHE)
+            print(f"Current OU roster synced ({roster_res['season']}): {len(roster_res['players'])} players.")
+        except Exception as exc:
+            logging.getLogger(__name__).warning("Skipping current roster sync due to error: %s", exc)
 
     if args.command in ("analyze", "run"):
         report = analyze_build_dir(
@@ -241,6 +268,26 @@ def main(argv: list[str] | None = None) -> int:
             lg = t.get("latestGame")
             lg_str = f"last: {lg['date']} vs {lg['opponent']} ({lg['threePm']}-{lg.get('threePa', '?')})" if lg else f"anchor: {t['asOfDate']}"
             print(f"  {idx:2d}. {t['school']:22s} {t['count']:,}  [{status}]  {lg_str}")
+        if not args.no_reports:
+            generated = generate_reports(
+                csv_path=args.csv,
+                report_dir=args.report_dir,
+                build_dir=args.build_dir,
+            )
+            print(
+                f"\nReports refreshed:\n"
+                f"  Markdown: {generated.markdown_path}\n"
+                f"  HTML:     {generated.html_path}\n"
+                f"  Web JSON: {generated.web_json_path}"
+            )
+
+    if args.command == "roster":
+        roster_res = sync_current_roster(cache_path=DEFAULT_ROSTER_CACHE)
+        print(f"\nSynced {len(roster_res['players'])} current OU roster players ({roster_res['season']}):")
+        for p in roster_res["players"]:
+            jersey = f"#{p['jersey']}" if p.get("jersey") else ""
+            meta = " · ".join(x for x in [jersey, p.get("position") or "", p.get("classYear") or ""] if x)
+            print(f"  {p['name']:24s} {meta}")
         if not args.no_reports:
             generated = generate_reports(
                 csv_path=args.csv,

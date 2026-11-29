@@ -483,5 +483,67 @@ class NcaaStreakTrackerTests(unittest.TestCase):
             self.assertIn("Long Island", [t["school"] for t in board["top10"]])
 
 
+class CurrentRosterTests(unittest.TestCase):
+    def test_roster_lookup_and_report_tagging(self) -> None:
+        import json
+        from ou_bball.roster import build_roster_lookup, canonical_roster_key
+
+        roster = {
+            "season": "2026-27",
+            "players": [
+                {"name": "Nassim Mashhour", "jersey": "0", "position": "G", "classYear": "Jr."},
+                {"name": "Chris Fields Jr.", "jersey": "2", "position": "F", "classYear": "Sr."},
+            ],
+        }
+        lookup = build_roster_lookup(roster)
+        self.assertIn(canonical_roster_key("Nassim Mashhour"), lookup)
+        self.assertIn(canonical_roster_key("Chris Fields Jr"), lookup)
+        self.assertEqual(lookup[canonical_roster_key("Nassim Mashhour")]["jersey"], "0")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            roster_path = os.path.join(tmp, "roster.json")
+            with open(roster_path, "w", encoding="utf-8") as f:
+                json.dump(roster, f)
+            csv_path = os.path.join(tmp, "stats.csv")
+            report_dir = os.path.join(tmp, "reports")
+            web_json = os.path.join(tmp, "ou_3pt_data.json")
+            fieldnames = [
+                "Season", "Game_Date", "Game_ID", "Location", "Opponent", "Opponent_Rank",
+                "Result", "Oakland_Score", "Opponent_Score", "Oakland_3PM", "Oakland_3PA",
+                "Oakland_3P_Pct", "Opponent_3PM", "Opponent_3PA", "First_3Pt_Player",
+                "First_3Pt_Period", "First_3Pt_Clock", "First_3Pt_Elapsed_Sec",
+                "Opponent_First_3Pt_Player", "Opponent_First_3Pt_Period", "Opponent_First_3Pt_Clock",
+                "PBP_Available", "Boxscore_URL",
+            ]
+            with open(csv_path, "w", newline="", encoding="utf-8") as f:
+                w = csv.DictWriter(f, fieldnames=fieldnames)
+                w.writeheader()
+                w.writerow({
+                    "Season": "2026-27", "Game_Date": "2026-11-27", "Game_ID": "999",
+                    "Location": "Away", "Opponent": "Houston", "Opponent_Rank": "",
+                    "Result": "L", "Oakland_Score": "45", "Opponent_Score": "81",
+                    "Oakland_3PM": "7", "Oakland_3PA": "22", "Oakland_3P_Pct": "0.318",
+                    "Opponent_3PM": "10", "Opponent_3PA": "24", "First_3Pt_Player": "Nassim Mashhour",
+                    "First_3Pt_Period": "1", "First_3Pt_Clock": "11:38", "First_3Pt_Elapsed_Sec": "502",
+                    "Opponent_First_3Pt_Player": "Opp", "Opponent_First_3Pt_Period": "1",
+                    "Opponent_First_3Pt_Clock": "19:00", "PBP_Available": "True", "Boxscore_URL": "",
+                })
+            res = generate_reports(
+                csv_path=csv_path,
+                report_dir=report_dir,
+                build_dir="",
+                web_json_path=web_json,
+                roster_cache_path=roster_path,
+            )
+            with open(res.markdown_path, encoding="utf-8") as f:
+                md = f.read()
+            self.assertIn("Current 2026-27 Roster", md)
+            self.assertIn("Chris Fields Jr.", md)
+            with open(web_json, encoding="utf-8") as f:
+                payload = json.load(f)
+            self.assertEqual(payload["currentRoster"]["season"], "2026-27")
+            self.assertEqual(len(payload["currentRoster"]["players"]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

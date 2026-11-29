@@ -129,72 +129,75 @@ Generated from `oakland_complete_3pt_stats.csv` covering **593** regular-season/
 | 27–28 | 2nd Half | 1 | 0–1 | 0.2% | 100.0% |
 
 ## Players by Total First 3-Pointers Made (67 players)
-| Rank | Player | First 3s |
-| ---: | :--- | ---: |
-| 1 | Travis Bader | 60 |
-| 2 | Blake Lampman | 35 |
-| 3 | Reggie Hamilton | 24 |
-| 4 | Nick Daniels | 21 |
-| 5 | Rashad Williams | 20 |
-| 6 | Kay Felder | 19 |
-| 7 | Erik Kangas | 18 |
-| 8 | DQ Cole | 17 |
-| 9 | Larry Wright | 17 |
-| 10 | Martez Walker | 17 |
-| 11 | Tray Maddox Jr. | 17 |
-| 12 | Max Hooper | 16 |
-| 13 | S. Dorsey-Walker | 16 |
-| 14 | Dante Williams | 15 |
-| 15 | Brett White | 13 |
-| 16 | Jaevin Cumberland | 13 |
-| 17 | Jalen Moore | 13 |
-| 18 | Kendrick Nunn | 12 |
-| 19 | Micah Parrish | 12 |
-| 20 | Nassim Mashhour | 12 |
-| 21 | Xavier Hill-Mais | 12 |
-| 22 | Jack Gohlke | 11 |
-| 23 | Rocket Watts | 10 |
-| 24 | Osei Price | 9 |
-| 25 | Ryan Bass | 9 |
-| 26 | Blake Cushingberry | 8 |
-| 27 | Drew Maynard | 8 |
-| 28 | Drew Valentine | 8 |
-| 29 | Jayson Woodrich | 8 |
-| 30 | Brody Robinson | 7 |
-| 31 | Derick Nelson | 7 |
-| 32 | Duke Mondy | 7 |
-| 33 | Johnathon Jones | 7 |
-| 34 | Malcolm Christie | 7 |
-| 35 | Zion Young | 7 |
-| 36 | Jamal Cain | 6 |
-| 37 | Keaton Hervey | 6 |
-| 38 | Braden Norris | 5 |
-| 39 | Jalen Hayes | 5 |
-| 40 | Tommie McCune | 5 |
-| 41 | Trey Townsend | 5 |
-| 42 | Dan Waterstradt | 4 |
-| 43 | Mitch Baenziger | 4 |
-| 44 | Ralph Hill | 4 |
-| 45 | Stevie Clark | 3 |
-| 46 | Tuburu Naivalurua | 3 |
-| 47 | Brailen Neely | 2 |
-| 48 | Chris Palombizio | 2 |
-| 49 | Isaiah Jones | 2 |
-| 50 | Jaylen Jones | 2 |
-| 51 | Karmari Newman | 2 |
-| 52 | Kevin Kangu | 2 |
-| 53 | Ledrick Eackles | 2 |
-| 54 | Warren Marshall IV | 2 |
-| 55 | Ziare Wells | 2 |
-| 56 | Brady Swartz | 1 |
-| 57 | Chris Conway | 1 |
-| 58 | Collin Weaver | 1 |
-| 59 | Cooper Craggs | 1 |
-| 60 | Jack Hoth | 1 |
-| 61 | Jackie Harris | 1 |
-| 62 | Jordan Nobles | 1 |
-| 63 | Laval Lucas-Perry | 1 |
-| 64 | Lorne Bowman II | 1 |
-| 65 | Madison Monroe | 1 |
-| 66 | Michael Houge | 1 |
-| 67 | RJ Taylor | 1 |
+| Rank | Player | First 3s | Roster Status |
+| ---: | :--- | ---: | :--- |
+| 1 | Travis Bader | 60 |  |
+| 2 | Blake Lampman | 35 |  |
+| 3 | Reggie Hamilton | 24 |  |
+| 4 | Nick Daniels | 21 |  |
+| 5 | Rashad Williams | 20 |  |
+| 6 | Kay Felder | 19 |  |
+| 7 | Erik Kangas | 18 |  |
+| 8 | DQ Cole | 17 |  |
+| 9 | Larry Wright | 17 |  |
+| 10 | Martez Walker | 17 |  |
+| 11 | Tray Maddox Jr. | 17 |  |
+| 12 | Max Hooper | 16 |  |
+| 13 | S. Dorsey-Walker | 16 |  |
+| 14 | Dante Williams | 15 |  |
+| 15 | Brett White | 13 |  |
+| 16 | Jaevin Cumberland | 13 |  |
+| 17 | Jalen Moore | 13 |  |
+| 18 | Kendrick Nunn | 12 |  |
+| 19 | Micah Parrish | 12 |  |
+| 20 | Nassim Mashhour | 12 | **Current 2026-27 Roster** (#0 · G · Jr.) |
+| 21 | Xavier Hill-Mais | 12 |  |
+| 22 | Jack Gohlke | 11 |  |
+| 23 | Rocket Watts | 10 |  |
+| 24 | Osei Price | 9 |  |
+| 25 | Ryan Bass | 9 |  |
+| 26 | Blake Cushingberry | 8 |  |
+| 27 | Drew Maynard | 8 |  |
+| 28 | Drew Valentine | 8 |  |
+| 29 | Jayson Woodrich | 8 |  |
+| 30 | Brody Robinson | 7 |  |
+| 31 | Derick Nelson | 7 |  |
+| 32 | Duke Mondy | 7 |  |
+| 33 | Johnathon Jones | 7 |  |
+| 34 | Malcolm Christie | 7 |  |
+| 35 | Zion Young | 7 |  |
+| 36 | Jamal Cain | 6 |  |
+| 37 | Keaton Hervey | 6 |  |
+| 38 | Braden Norris | 5 |  |
+| 39 | Jalen Hayes | 5 |  |
+| 40 | Tommie McCune | 5 |  |
+| 41 | Trey Townsend | 5 |  |
+| 42 | Dan Waterstradt | 4 |  |
+| 43 | Mitch Baenziger | 4 |  |
+| 44 | Ralph Hill | 4 |  |
+| 45 | Stevie Clark | 3 |  |
+| 46 | Tuburu Naivalurua | 3 |  |
+| 47 | Brailen Neely | 2 |  |
+| 48 | Chris Palombizio | 2 |  |
+| 49 | Isaiah Jones | 2 |  |
+| 50 | Jaylen Jones | 2 |  |
+| 51 | Karmari Newman | 2 |  |
+| 52 | Kevin Kangu | 2 |  |
+| 53 | Ledrick Eackles | 2 |  |
+| 54 | Warren Marshall IV | 2 | **Current 2026-27 Roster** (#13 · G · Jr.) |
+| 55 | Ziare Wells | 2 |  |
+| 56 | Brady Swartz | 1 | **Current 2026-27 Roster** (#5 · G · So.) |
+| 57 | Chris Conway | 1 |  |
+| 58 | Collin Weaver | 1 |  |
+| 59 | Cooper Craggs | 1 |  |
+| 60 | Jack Hoth | 1 |  |
+| 61 | Jackie Harris | 1 |  |
+| 62 | Jordan Nobles | 1 |  |
+| 63 | Laval Lucas-Perry | 1 |  |
+| 64 | Lorne Bowman II | 1 |  |
+| 65 | Madison Monroe | 1 |  |
+| 66 | Michael Houge | 1 |  |
+| 67 | RJ Taylor | 1 | **Current 2026-27 Roster** (#10 · G · Sr.) |
+
+### Current 2026-27 OU Roster (15 players)
+Nassim Mashhour (#0), Hamoudy Mashhour (#1), Chris Fields Jr. (#2), Ryder Bradley (#3), William Kassi (#4), Brady Swartz (#5), Camden Thompson (#6), Ivan Stojanovski (#7), RJ Taylor (#10), Deuce Hamilton (#11), Warren Marshall IV (#13), Josh Hill (#14), Isaiah Theodile (#21), Nate Ahner (#22), Belal El Shakery (#24).

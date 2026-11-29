@@ -379,6 +379,7 @@ export default function App() {
                 games={payload.games}
                 seasons={payload.seasons}
                 seasonFilter={seasonFilter}
+                currentRoster={payload.currentRoster}
                 onSeasonFilterChange={setSeasonFilter}
                 onSelectGame={(g) => {
                   setSelectedPlayer(null);
@@ -438,6 +439,7 @@ export default function App() {
             {tab === 'players' && (
               <PlayersView
                 games={payload.games}
+                currentRoster={payload.currentRoster}
                 onSelectPlayer={(p) => {
                   setSelectedGame(null);
                   setSelectedPlayer(p);
@@ -471,6 +473,7 @@ export default function App() {
 
       <GameDossierDrawer
         game={selectedGame}
+        currentRoster={payload?.currentRoster}
         onClose={() => setSelectedGame(null)}
         onSelectPlayer={(p) => {
           setSelectedGame(null);
@@ -481,6 +484,7 @@ export default function App() {
       <PlayerDossierDrawer
         playerName={selectedPlayer}
         games={payload?.games ?? []}
+        currentRoster={payload?.currentRoster}
         onClose={() => setSelectedPlayer(null)}
         onSelectGame={(g) => {
           setSelectedPlayer(null);

@@ -1,11 +1,20 @@
 import { X } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
-import { computePlayerSummaries, formatElapsed, formatPeriodShort, formatScore } from '../analytics';
-import type { GameRecord } from '../types';
+import {
+  buildRosterLookup,
+  canonicalPlayerKey,
+  computePlayerSummaries,
+  formatElapsed,
+  formatPeriodShort,
+  formatRosterMeta,
+  formatScore,
+} from '../analytics';
+import type { CurrentRosterPayload, GameRecord } from '../types';
 
 interface PlayerDossierDrawerProps {
   playerName: string | null;
   games: GameRecord[];
+  currentRoster?: CurrentRosterPayload;
   onClose: () => void;
   onSelectGame: (game: GameRecord) => void;
 }
@@ -13,9 +22,14 @@ interface PlayerDossierDrawerProps {
 export function PlayerDossierDrawer({
   playerName,
   games,
+  currentRoster,
   onClose,
   onSelectGame,
 }: PlayerDossierDrawerProps) {
+  const rosterEntry = useMemo(() => {
+    if (!playerName || !currentRoster) return null;
+    return buildRosterLookup(currentRoster).get(canonicalPlayerKey(playerName)) ?? null;
+  }, [playerName, currentRoster]);
   const summary = useMemo(() => {
     if (!playerName) return null;
     return computePlayerSummaries(games).find((p) => p.player === playerName) ?? null;
@@ -48,9 +62,17 @@ export function PlayerDossierDrawer({
       <aside className="drawer-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
           <div>
-            <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, letterSpacing: '-0.025em' }}>
-              {summary.player}
-            </h2>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <h2 style={{ margin: 0, fontSize: 21, fontWeight: 800, letterSpacing: '-0.025em' }}>
+                {summary.player}
+              </h2>
+              {rosterEntry && (
+                <span className="badge gold">
+                  Current {currentRoster?.season ?? '2026-27'} Roster
+                  {formatRosterMeta(rosterEntry) ? ` · ${formatRosterMeta(rosterEntry)}` : ''}
+                </span>
+              )}
+            </div>
             <div style={{ marginTop: 5, fontSize: 12.5, color: 'var(--ink-secondary)' }}>
               <strong className="mono">{summary.first3Count}</strong> career first 3-pointers · Seasons{' '}
               <span className="mono">

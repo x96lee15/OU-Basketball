@@ -191,78 +191,81 @@
     <div class="card">
       <div class="toolbar">
         <h2 style="margin:0">First 3-Pointer Leaderboard (67 players)</h2>
-        <input id="player-filter" class="search" type="search" placeholder="Filter player..." />
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <label class="chk"><input id="chk-current-roster" type="checkbox" /> Current 2026-27 Roster Only</label>
+          <input id="player-filter" class="search" type="search" placeholder="Filter player..." />
+        </div>
       </div>
       <div class="table-scroll">
         <table id="player-table">
           <thead><tr><th class="num">#</th><th>Player</th><th class="num">First 3s</th></tr></thead>
-          <tbody><tr><td class='num'>1</td><td>Travis Bader</td><td class='num'><strong>60</strong></td></tr>
-<tr><td class='num'>2</td><td>Blake Lampman</td><td class='num'><strong>35</strong></td></tr>
-<tr><td class='num'>3</td><td>Reggie Hamilton</td><td class='num'><strong>24</strong></td></tr>
-<tr><td class='num'>4</td><td>Nick Daniels</td><td class='num'><strong>21</strong></td></tr>
-<tr><td class='num'>5</td><td>Rashad Williams</td><td class='num'><strong>20</strong></td></tr>
-<tr><td class='num'>6</td><td>Kay Felder</td><td class='num'><strong>19</strong></td></tr>
-<tr><td class='num'>7</td><td>Erik Kangas</td><td class='num'><strong>18</strong></td></tr>
-<tr><td class='num'>8</td><td>DQ Cole</td><td class='num'><strong>17</strong></td></tr>
-<tr><td class='num'>9</td><td>Larry Wright</td><td class='num'><strong>17</strong></td></tr>
-<tr><td class='num'>10</td><td>Martez Walker</td><td class='num'><strong>17</strong></td></tr>
-<tr><td class='num'>11</td><td>Tray Maddox Jr.</td><td class='num'><strong>17</strong></td></tr>
-<tr><td class='num'>12</td><td>Max Hooper</td><td class='num'><strong>16</strong></td></tr>
-<tr><td class='num'>13</td><td>S. Dorsey-Walker</td><td class='num'><strong>16</strong></td></tr>
-<tr><td class='num'>14</td><td>Dante Williams</td><td class='num'><strong>15</strong></td></tr>
-<tr><td class='num'>15</td><td>Brett White</td><td class='num'><strong>13</strong></td></tr>
-<tr><td class='num'>16</td><td>Jaevin Cumberland</td><td class='num'><strong>13</strong></td></tr>
-<tr><td class='num'>17</td><td>Jalen Moore</td><td class='num'><strong>13</strong></td></tr>
-<tr><td class='num'>18</td><td>Kendrick Nunn</td><td class='num'><strong>12</strong></td></tr>
-<tr><td class='num'>19</td><td>Micah Parrish</td><td class='num'><strong>12</strong></td></tr>
-<tr><td class='num'>20</td><td>Nassim Mashhour</td><td class='num'><strong>12</strong></td></tr>
-<tr><td class='num'>21</td><td>Xavier Hill-Mais</td><td class='num'><strong>12</strong></td></tr>
-<tr><td class='num'>22</td><td>Jack Gohlke</td><td class='num'><strong>11</strong></td></tr>
-<tr><td class='num'>23</td><td>Rocket Watts</td><td class='num'><strong>10</strong></td></tr>
-<tr><td class='num'>24</td><td>Osei Price</td><td class='num'><strong>9</strong></td></tr>
-<tr><td class='num'>25</td><td>Ryan Bass</td><td class='num'><strong>9</strong></td></tr>
-<tr><td class='num'>26</td><td>Blake Cushingberry</td><td class='num'><strong>8</strong></td></tr>
-<tr><td class='num'>27</td><td>Drew Maynard</td><td class='num'><strong>8</strong></td></tr>
-<tr><td class='num'>28</td><td>Drew Valentine</td><td class='num'><strong>8</strong></td></tr>
-<tr><td class='num'>29</td><td>Jayson Woodrich</td><td class='num'><strong>8</strong></td></tr>
-<tr><td class='num'>30</td><td>Brody Robinson</td><td class='num'><strong>7</strong></td></tr>
-<tr><td class='num'>31</td><td>Derick Nelson</td><td class='num'><strong>7</strong></td></tr>
-<tr><td class='num'>32</td><td>Duke Mondy</td><td class='num'><strong>7</strong></td></tr>
-<tr><td class='num'>33</td><td>Johnathon Jones</td><td class='num'><strong>7</strong></td></tr>
-<tr><td class='num'>34</td><td>Malcolm Christie</td><td class='num'><strong>7</strong></td></tr>
-<tr><td class='num'>35</td><td>Zion Young</td><td class='num'><strong>7</strong></td></tr>
-<tr><td class='num'>36</td><td>Jamal Cain</td><td class='num'><strong>6</strong></td></tr>
-<tr><td class='num'>37</td><td>Keaton Hervey</td><td class='num'><strong>6</strong></td></tr>
-<tr><td class='num'>38</td><td>Braden Norris</td><td class='num'><strong>5</strong></td></tr>
-<tr><td class='num'>39</td><td>Jalen Hayes</td><td class='num'><strong>5</strong></td></tr>
-<tr><td class='num'>40</td><td>Tommie McCune</td><td class='num'><strong>5</strong></td></tr>
-<tr><td class='num'>41</td><td>Trey Townsend</td><td class='num'><strong>5</strong></td></tr>
-<tr><td class='num'>42</td><td>Dan Waterstradt</td><td class='num'><strong>4</strong></td></tr>
-<tr><td class='num'>43</td><td>Mitch Baenziger</td><td class='num'><strong>4</strong></td></tr>
-<tr><td class='num'>44</td><td>Ralph Hill</td><td class='num'><strong>4</strong></td></tr>
-<tr><td class='num'>45</td><td>Stevie Clark</td><td class='num'><strong>3</strong></td></tr>
-<tr><td class='num'>46</td><td>Tuburu Naivalurua</td><td class='num'><strong>3</strong></td></tr>
-<tr><td class='num'>47</td><td>Brailen Neely</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>48</td><td>Chris Palombizio</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>49</td><td>Isaiah Jones</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>50</td><td>Jaylen Jones</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>51</td><td>Karmari Newman</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>52</td><td>Kevin Kangu</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>53</td><td>Ledrick Eackles</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>54</td><td>Warren Marshall IV</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>55</td><td>Ziare Wells</td><td class='num'><strong>2</strong></td></tr>
-<tr><td class='num'>56</td><td>Brady Swartz</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>57</td><td>Chris Conway</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>58</td><td>Collin Weaver</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>59</td><td>Cooper Craggs</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>60</td><td>Jack Hoth</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>61</td><td>Jackie Harris</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>62</td><td>Jordan Nobles</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>63</td><td>Laval Lucas-Perry</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>64</td><td>Lorne Bowman II</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>65</td><td>Madison Monroe</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>66</td><td>Michael Houge</td><td class='num'><strong>1</strong></td></tr>
-<tr><td class='num'>67</td><td>RJ Taylor</td><td class='num'><strong>1</strong></td></tr></tbody>
+          <tbody><tr data-current='0'><td class='num'>1</td><td>Travis Bader</td><td class='num'><strong>60</strong></td></tr>
+<tr data-current='0'><td class='num'>2</td><td>Blake Lampman</td><td class='num'><strong>35</strong></td></tr>
+<tr data-current='0'><td class='num'>3</td><td>Reggie Hamilton</td><td class='num'><strong>24</strong></td></tr>
+<tr data-current='0'><td class='num'>4</td><td>Nick Daniels</td><td class='num'><strong>21</strong></td></tr>
+<tr data-current='0'><td class='num'>5</td><td>Rashad Williams</td><td class='num'><strong>20</strong></td></tr>
+<tr data-current='0'><td class='num'>6</td><td>Kay Felder</td><td class='num'><strong>19</strong></td></tr>
+<tr data-current='0'><td class='num'>7</td><td>Erik Kangas</td><td class='num'><strong>18</strong></td></tr>
+<tr data-current='0'><td class='num'>8</td><td>DQ Cole</td><td class='num'><strong>17</strong></td></tr>
+<tr data-current='0'><td class='num'>9</td><td>Larry Wright</td><td class='num'><strong>17</strong></td></tr>
+<tr data-current='0'><td class='num'>10</td><td>Martez Walker</td><td class='num'><strong>17</strong></td></tr>
+<tr data-current='0'><td class='num'>11</td><td>Tray Maddox Jr.</td><td class='num'><strong>17</strong></td></tr>
+<tr data-current='0'><td class='num'>12</td><td>Max Hooper</td><td class='num'><strong>16</strong></td></tr>
+<tr data-current='0'><td class='num'>13</td><td>S. Dorsey-Walker</td><td class='num'><strong>16</strong></td></tr>
+<tr data-current='0'><td class='num'>14</td><td>Dante Williams</td><td class='num'><strong>15</strong></td></tr>
+<tr data-current='0'><td class='num'>15</td><td>Brett White</td><td class='num'><strong>13</strong></td></tr>
+<tr data-current='0'><td class='num'>16</td><td>Jaevin Cumberland</td><td class='num'><strong>13</strong></td></tr>
+<tr data-current='0'><td class='num'>17</td><td>Jalen Moore</td><td class='num'><strong>13</strong></td></tr>
+<tr data-current='0'><td class='num'>18</td><td>Kendrick Nunn</td><td class='num'><strong>12</strong></td></tr>
+<tr data-current='0'><td class='num'>19</td><td>Micah Parrish</td><td class='num'><strong>12</strong></td></tr>
+<tr data-current='1'><td class='num'>20</td><td>Nassim Mashhour <span title="#0 · G · Jr." style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(197,163,73,0.2);color:#8c6d1f;">2026-27 Roster</span></td><td class='num'><strong>12</strong></td></tr>
+<tr data-current='0'><td class='num'>21</td><td>Xavier Hill-Mais</td><td class='num'><strong>12</strong></td></tr>
+<tr data-current='0'><td class='num'>22</td><td>Jack Gohlke</td><td class='num'><strong>11</strong></td></tr>
+<tr data-current='0'><td class='num'>23</td><td>Rocket Watts</td><td class='num'><strong>10</strong></td></tr>
+<tr data-current='0'><td class='num'>24</td><td>Osei Price</td><td class='num'><strong>9</strong></td></tr>
+<tr data-current='0'><td class='num'>25</td><td>Ryan Bass</td><td class='num'><strong>9</strong></td></tr>
+<tr data-current='0'><td class='num'>26</td><td>Blake Cushingberry</td><td class='num'><strong>8</strong></td></tr>
+<tr data-current='0'><td class='num'>27</td><td>Drew Maynard</td><td class='num'><strong>8</strong></td></tr>
+<tr data-current='0'><td class='num'>28</td><td>Drew Valentine</td><td class='num'><strong>8</strong></td></tr>
+<tr data-current='0'><td class='num'>29</td><td>Jayson Woodrich</td><td class='num'><strong>8</strong></td></tr>
+<tr data-current='0'><td class='num'>30</td><td>Brody Robinson</td><td class='num'><strong>7</strong></td></tr>
+<tr data-current='0'><td class='num'>31</td><td>Derick Nelson</td><td class='num'><strong>7</strong></td></tr>
+<tr data-current='0'><td class='num'>32</td><td>Duke Mondy</td><td class='num'><strong>7</strong></td></tr>
+<tr data-current='0'><td class='num'>33</td><td>Johnathon Jones</td><td class='num'><strong>7</strong></td></tr>
+<tr data-current='0'><td class='num'>34</td><td>Malcolm Christie</td><td class='num'><strong>7</strong></td></tr>
+<tr data-current='0'><td class='num'>35</td><td>Zion Young</td><td class='num'><strong>7</strong></td></tr>
+<tr data-current='0'><td class='num'>36</td><td>Jamal Cain</td><td class='num'><strong>6</strong></td></tr>
+<tr data-current='0'><td class='num'>37</td><td>Keaton Hervey</td><td class='num'><strong>6</strong></td></tr>
+<tr data-current='0'><td class='num'>38</td><td>Braden Norris</td><td class='num'><strong>5</strong></td></tr>
+<tr data-current='0'><td class='num'>39</td><td>Jalen Hayes</td><td class='num'><strong>5</strong></td></tr>
+<tr data-current='0'><td class='num'>40</td><td>Tommie McCune</td><td class='num'><strong>5</strong></td></tr>
+<tr data-current='0'><td class='num'>41</td><td>Trey Townsend</td><td class='num'><strong>5</strong></td></tr>
+<tr data-current='0'><td class='num'>42</td><td>Dan Waterstradt</td><td class='num'><strong>4</strong></td></tr>
+<tr data-current='0'><td class='num'>43</td><td>Mitch Baenziger</td><td class='num'><strong>4</strong></td></tr>
+<tr data-current='0'><td class='num'>44</td><td>Ralph Hill</td><td class='num'><strong>4</strong></td></tr>
+<tr data-current='0'><td class='num'>45</td><td>Stevie Clark</td><td class='num'><strong>3</strong></td></tr>
+<tr data-current='0'><td class='num'>46</td><td>Tuburu Naivalurua</td><td class='num'><strong>3</strong></td></tr>
+<tr data-current='0'><td class='num'>47</td><td>Brailen Neely</td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='0'><td class='num'>48</td><td>Chris Palombizio</td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='0'><td class='num'>49</td><td>Isaiah Jones</td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='0'><td class='num'>50</td><td>Jaylen Jones</td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='0'><td class='num'>51</td><td>Karmari Newman</td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='0'><td class='num'>52</td><td>Kevin Kangu</td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='0'><td class='num'>53</td><td>Ledrick Eackles</td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='1'><td class='num'>54</td><td>Warren Marshall IV <span title="#13 · G · Jr." style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(197,163,73,0.2);color:#8c6d1f;">2026-27 Roster</span></td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='0'><td class='num'>55</td><td>Ziare Wells</td><td class='num'><strong>2</strong></td></tr>
+<tr data-current='1'><td class='num'>56</td><td>Brady Swartz <span title="#5 · G · So." style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(197,163,73,0.2);color:#8c6d1f;">2026-27 Roster</span></td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>57</td><td>Chris Conway</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>58</td><td>Collin Weaver</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>59</td><td>Cooper Craggs</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>60</td><td>Jack Hoth</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>61</td><td>Jackie Harris</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>62</td><td>Jordan Nobles</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>63</td><td>Laval Lucas-Perry</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>64</td><td>Lorne Bowman II</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>65</td><td>Madison Monroe</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='0'><td class='num'>66</td><td>Michael Houge</td><td class='num'><strong>1</strong></td></tr>
+<tr data-current='1'><td class='num'>67</td><td>RJ Taylor <span title="#10 · G · Sr." style="display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(197,163,73,0.2);color:#8c6d1f;">2026-27 Roster</span></td><td class='num'><strong>1</strong></td></tr></tbody>
         </table>
       </div>
     </div>
@@ -445,13 +448,18 @@
       render();
     });
 
-    document.getElementById("player-filter").addEventListener("input", (e) => {
-      const q = e.target.value.trim().toLowerCase();
+    function filterPlayers() {
+      const q = document.getElementById("player-filter").value.trim().toLowerCase();
+      const onlyCurrent = document.getElementById("chk-current-roster").checked;
       document.querySelectorAll("#player-table tbody tr").forEach(tr => {
         const name = tr.children[1].textContent.toLowerCase();
-        tr.style.display = name.includes(q) ? "" : "none";
+        const isCurrent = tr.getAttribute("data-current") === "1";
+        const ok = name.includes(q) && (!onlyCurrent || isCurrent);
+        tr.style.display = ok ? "" : "none";
       });
-    });
+    }
+    document.getElementById("player-filter").addEventListener("input", filterPlayers);
+    document.getElementById("chk-current-roster").addEventListener("change", filterPlayers);
 
     render();
     updateDetail(activeIdx);
