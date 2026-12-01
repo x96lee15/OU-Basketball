@@ -1105,7 +1105,7 @@ def _load_3pt_events_by_game(build_dir: str) -> dict[tuple[str, str, str], list[
                 game = json.load(f)
         except (OSError, json.JSONDecodeError):
             continue
-        if not isinstance(game, dict):
+        if not isinstance(game, dict) or (not game.get("game_date") and not game.get("plays")):
             continue
 
         key = (

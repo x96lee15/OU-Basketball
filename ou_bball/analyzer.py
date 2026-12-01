@@ -359,6 +359,9 @@ def analyze_build_dir(
         if isinstance(data, list):
             game = _load_v1_fallback(filepath, data)
         elif isinstance(data, dict):
+            # Skip non-game metadata caches stored in build/ (e.g. ncaa_streaks.json, current_roster.json)
+            if not data.get("game_date") and not data.get("plays"):
+                continue
             game = data
         else:
             continue

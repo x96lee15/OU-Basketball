@@ -13,15 +13,15 @@ Generated from `oakland_complete_3pt_stats.csv` covering **593** regular-season/
 | Rk | School | Conf | Streak | Latest Game | Next Game |
 | ---: | :--- | :--- | ---: | :--- | :--- |
 | 1 | Duke | ACC | **1,309** | `2026-11-25` vs UConn (8–17) | `2026-12-01` vs Florida |
-| 2 | UNLV | Mountain West | **1,302** | Through `2026-11-24` | `2026-11-28` vs UT Rio Grande |
-| 3 | East Tennessee State | SoCon | **1,232** | `2026-11-27` vs Charleston So (2–21) | `2026-11-29` vs Morehead St |
+| 2 | UNLV | Mountain West | **1,303** | `2026-11-28` vs UT Rio Grande (13–28) | `2026-12-02` vs San Francisco |
+| 3 | East Tennessee State | SoCon | **1,233** | `2026-11-29` vs Morehead St (7–17) | `2026-12-01` vs VA Lynchburg |
 | 4 | **Oakland** | Horizon League | **1,208** | `2026-11-27` vs Houston (7–22) | `2026-12-02` vs N Kentucky |
 | 5 | Texas | SEC | **1,206** | `2026-11-27` vs Saint Mary's (1–15) | `2026-12-01` vs Louisville |
 | 6 | Pacific | WCC | **1,203** | `2026-11-27` vs UC Davis (13–24) | `2026-12-02` vs Nevada |
 | 7 | Marshall | Sun Belt | **1,139** | `2026-11-28` vs East Texas A&M (12–25) | `2026-12-02` vs UNC Wilmington |
 | 8 | Gonzaga | Pac-12 | **1,137** | `2026-11-27` vs Creighton (10–32) | `2026-12-02` vs Eastern Oregon |
 | 9 | Princeton | Ivy League | **1,118** | `2026-11-28` vs St Thomas (12–29) | `2026-12-03` vs Vermont |
-| 10 | Creighton | Big East | **1,098** | `2026-11-27` vs Gonzaga (9–22) | `2026-11-28` vs Louisville |
+| 10 | Creighton | Big East | **1,099** | `2026-11-28` vs Louisville (6–20) | `2026-12-05` vs Nebraska |
 
 ## Key Timing Summary
 - **Fastest 1st 3-Pointer:** `6s` elapsed (0:06)

@@ -545,5 +545,18 @@ class CurrentRosterTests(unittest.TestCase):
             self.assertEqual(len(payload["currentRoster"]["players"]), 2)
 
 
+    def test_analyze_build_dir_ignores_metadata_caches(self) -> None:
+        # Ensure non-game metadata JSONs in build/ (e.g., ncaa_streaks.json, current_roster.json) are skipped
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "ncaa_streaks.json"), "w", encoding="utf-8") as f:
+                f.write('{"syncedAt": "2026-12-01", "teams": []}')
+            with open(os.path.join(tmp, "current_roster.json"), "w", encoding="utf-8") as f:
+                f.write('{"season": "2026-27", "players": []}')
+            out_csv = os.path.join(tmp, "out.csv")
+            from ou_bball.analyzer import analyze_build_dir
+            rep = analyze_build_dir(build_dir=tmp, output_csv=out_csv)
+            self.assertEqual(rep.regular_games_exported, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
