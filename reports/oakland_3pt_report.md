@@ -17,7 +17,7 @@ Generated from `oakland_complete_3pt_stats.csv` covering **593** regular-season/
 | 2 | UNLV | Mountain West | **1,303** | `2026-11-28` vs UT Rio Grande (13–28) | `2026-12-02` vs San Francisco |
 | 3 | East Tennessee State | SoCon | **1,234** | `2026-12-01` vs VA Lynchburg (9–37) | `2026-12-05` vs VMI |
 | 4 | **Oakland** | Horizon League | **1,208** | `2026-11-27` vs Houston (7–22) | `2026-12-02` vs Northern Kentucky |
-| 5 | Texas | SEC | **1,206** | `2026-11-27` vs Saint Mary's (1–15) | `2026-12-01` vs Louisville |
+| 5 | Texas | SEC | **1,207** | `2026-12-01` vs Louisville (7–19) | `2026-12-08` vs Jackson State |
 | 6 | Pacific | WCC | **1,203** | `2026-11-27` vs UC Davis (13–24) | `2026-12-02` vs Nevada |
 | 7 | Marshall | Sun Belt | **1,139** | `2026-11-28` vs East Texas A&M (12–25) | `2026-12-02` vs UNC Wilmington |
 | 8 | Gonzaga | Pac-12 | **1,137** | `2026-11-27` vs Creighton (10–32) | `2026-12-02` vs Eastern Oregon |
