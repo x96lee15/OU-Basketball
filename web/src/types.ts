@@ -65,6 +65,7 @@ export interface ThreePointStreak {
   anchorCount: number;
   gamesSinceAnchor: number;
   ncaaRankNote: string;
+  nextGame?: NcaaNextGame | null;
 }
 
 export interface NcaaStreakGame {
@@ -81,6 +82,7 @@ export interface NcaaStreakGame {
 export interface NcaaNextGame {
   eventId?: string;
   date: string;
+  tipoffEt?: string | null;
   opponent: string;
   location: string;
 }

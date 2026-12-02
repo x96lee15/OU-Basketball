@@ -354,6 +354,7 @@ def compute_report_data(
         oakland_recent_games=_oakland_recent_games_for_streak(rows),
     )
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
+    streak["nextGame"] = ncaa_streaks.get("oaklandNextGame")
     current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
 
     return {
@@ -423,6 +424,14 @@ def render_markdown_report(data: dict[str, Any]) -> str:
     ]
     if latest_ext:
         lines.append(latest_ext)
+    next_game = streak.get("nextGame")
+    if next_game and next_game.get("opponent"):
+        n_prep = "at" if next_game.get("location") == "Away" else "vs."
+        tip = f" ({next_game['tipoffEt']})" if next_game.get("tipoffEt") else ""
+        next_num = streak["count"] + 1 if streak.get("active") else 1
+        lines.append(
+            f"- **Next Game:** `{next_game['date']}`{tip} {n_prep} {next_game['opponent']} — going for game **#{next_num:,}**"
+        )
     lines.extend([
         f"- **Verification Anchor:** Official OU Game Notes (`{streak['anchorCount']:,}` through `{streak['anchorDate']}`) + `{streak['gamesSinceAnchor']}` subsequent game(s).",
         "",
@@ -707,6 +716,15 @@ def render_html_report(data: dict[str, Any]) -> str:
             f"<strong>{html_lib.escape(streak['latestGameOpponent'])}</strong> "
             f"({streak['latestGame3pm']}-{streak['latestGame3pa']} from 3){p_note}"
         )
+    next_game = streak.get("nextGame")
+    if next_game and next_game.get("opponent"):
+        n_prep = "at" if next_game.get("location") == "Away" else "vs."
+        tip = f" ({html_lib.escape(next_game['tipoffEt'])})" if next_game.get("tipoffEt") else ""
+        next_html = (
+            f"Next: <strong>{html_lib.escape(next_game['date'])}</strong>{tip} {n_prep} "
+            f"<strong>{html_lib.escape(next_game['opponent'])}</strong>"
+        )
+        streak_latest_html = f"{streak_latest_html}<br/>{next_html}" if streak_latest_html else next_html
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -1202,6 +1220,7 @@ def export_web_dataset(
         oakland_recent_games=_oakland_recent_games_for_streak(rows),
     )
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
+    streak["nextGame"] = ncaa_streaks.get("oaklandNextGame")
     current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),

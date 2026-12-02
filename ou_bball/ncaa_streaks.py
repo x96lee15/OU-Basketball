@@ -195,6 +195,22 @@ def _utc_iso_to_et_date(utc_iso: str) -> str:
     return et.strftime("%Y-%m-%d")
 
 
+def _utc_iso_to_et_time(utc_iso: str, time_valid: bool = True) -> Optional[str]:
+    """Convert an ESPN UTC ISO timestamp to a readable US Eastern tip-off time (e.g. '7:00 PM ET')."""
+    if not time_valid or not utc_iso:
+        return None
+    try:
+        dt = datetime.datetime.fromisoformat(utc_iso.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    et = dt - datetime.timedelta(hours=5)
+    if et.hour == 0 and et.minute == 0:
+        return None
+    hour12 = et.hour % 12 or 12
+    ampm = "PM" if et.hour >= 12 else "AM"
+    return f"{hour12}:{et.minute:02d} {ampm} ET"
+
+
 def _today_et_date() -> str:
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     return (now_utc - datetime.timedelta(hours=5)).strftime("%Y-%m-%d")
@@ -474,15 +490,17 @@ def _sync_single_program(
                     else:
                         t_info = c.get("team", {}) or {}
                         opp_name = (
-                            t_info.get("shortDisplayName")
-                            or t_info.get("location")
+                            t_info.get("location")
+                            or t_info.get("shortDisplayName")
                             or t_info.get("displayName")
                             or ev.get("shortName")
                             or "TBD"
                         )
+                time_valid = bool(comp.get("timeValid", True))
                 candidate = {
                     "eventId": ev_id,
                     "date": date_str,
+                    "tipoffEt": _utc_iso_to_et_time(ev["date"], time_valid=time_valid),
                     "opponent": opp_name,
                     "location": location,
                 }
@@ -716,6 +734,7 @@ def build_ncaa_streaks_leaderboard(
         "syncedAt": raw.get("syncedAt"),
         "sourceNote": raw.get("sourceNote") or NCAA_STREAK_SOURCE_NOTE,
         "oaklandRank": oakland_rank,
+        "oaklandNextGame": oak_cached.get("nextGame"),
         "ncaaRankNote": ncaa_rank_note,
         "trackedCount": len(teams_by_school),
         "top10": active_list[:10],

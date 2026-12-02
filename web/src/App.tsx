@@ -245,43 +245,62 @@ export default function App() {
                         textDecoration: 'underline',
                       }}
                     >
-                      View NCAA Top 10 →
+                      NCAA Top 10 →
                     </button>
                   </>
                 )}
               </div>
             </div>
 
-            {payload.streak.latestGameOpponent && (
+            {(payload.streak.latestGameOpponent || payload.streak.nextGame) && (
               <div className="streak-right">
-                <button
-                  type="button"
-                  className="streak-latest-btn"
-                  onClick={() => {
-                    const latest = payload.games.find(
-                      (g) => g.gameDate === payload.streak!.asOfDate && g.gameId === payload.streak!.latestGameId,
-                    );
-                    if (latest) setSelectedGame(latest);
-                  }}
-                >
-                  <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#f2d57e', fontWeight: 700 }}>
-                    Latest Extension · Game #{payload.streak.count.toLocaleString()}
-                  </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
-                    <span className="mono">{payload.streak.asOfDate}</span>{' '}
-                    {payload.streak.latestGameLocation === 'Away' ? 'at' : 'vs.'}{' '}
-                    {payload.streak.latestGameOpponent} ({payload.streak.latestGame3pm}–{payload.streak.latestGame3pa} 3PT)
-                  </div>
-                  {payload.streak.latestGameFirst3Player && (
-                    <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>
-                      1st 3PT: <strong>{payload.streak.latestGameFirst3Player}</strong> ·{' '}
-                      <span className="mono">
-                        {formatPeriodShort(payload.streak.latestGameFirst3Period)}{' '}
-                        {payload.streak.latestGameFirst3Clock}
-                      </span>
+                {payload.streak.latestGameOpponent && (
+                  <button
+                    type="button"
+                    className="streak-latest-btn"
+                    onClick={() => {
+                      const latest = payload.games.find(
+                        (g) => g.gameDate === payload.streak!.asOfDate && g.gameId === payload.streak!.latestGameId,
+                      );
+                      if (latest) setSelectedGame(latest);
+                    }}
+                  >
+                    <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#f2d57e', fontWeight: 700 }}>
+                      Latest Extension · Game #{payload.streak.count.toLocaleString()}
                     </div>
-                  )}
-                </button>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
+                      <span className="mono">{payload.streak.asOfDate}</span>{' '}
+                      {payload.streak.latestGameLocation === 'Away' ? 'at' : 'vs.'}{' '}
+                      {payload.streak.latestGameOpponent} ({payload.streak.latestGame3pm}–{payload.streak.latestGame3pa} 3PT)
+                    </div>
+                    {payload.streak.latestGameFirst3Player && (
+                      <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>
+                        1st 3PT: <strong>{payload.streak.latestGameFirst3Player}</strong> ·{' '}
+                        <span className="mono">
+                          {formatPeriodShort(payload.streak.latestGameFirst3Period)}{' '}
+                          {payload.streak.latestGameFirst3Clock}
+                        </span>
+                      </div>
+                    )}
+                  </button>
+                )}
+
+                {payload.streak.nextGame && (
+                  <div className="streak-next-card">
+                    <div style={{ fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#7ee7b3', fontWeight: 700 }}>
+                      Next Game · Going for #{(payload.streak.active ? payload.streak.count + 1 : 1).toLocaleString()}
+                    </div>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
+                      {payload.streak.nextGame.location === 'Away' ? 'at' : 'vs.'}{' '}
+                      {payload.streak.nextGame.opponent}
+                    </div>
+                    <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>
+                      <span className="mono">{payload.streak.nextGame.date}</span>
+                      {payload.streak.nextGame.tipoffEt ? ` · ${payload.streak.nextGame.tipoffEt}` : ''} ·{' '}
+                      {payload.streak.nextGame.location}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </section>
