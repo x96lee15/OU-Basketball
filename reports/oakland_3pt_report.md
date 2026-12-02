@@ -7,6 +7,7 @@ Generated from `oakland_complete_3pt_stats.csv` covering **593** regular-season/
 - **Last Game Without a 3-Pointer:** `1988-01-30` vs. Wayne State (38.8 years ago)
 - **Historical Note:** UNLV is the only school to make a 3-pointer in every game since the 3-point line was introduced in 1986–87.
 - **Latest Game Extension:** `2026-11-27` at Houston — `7–22` from 3 (1st 3PT: Nassim Mashhour, 1st Half `11:38`)
+- **Next Game:** `2026-12-02` (7:00 PM ET) vs. Northern Kentucky — going for game **#1,209**
 - **Verification Anchor:** Official OU Game Notes (`1,206` through `2026-11-18`) + `2` subsequent game(s).
 
 ## NCAA Division I Longest Active 3-Point Streaks (Top 10)
@@ -14,8 +15,8 @@ Generated from `oakland_complete_3pt_stats.csv` covering **593** regular-season/
 | ---: | :--- | :--- | ---: | :--- | :--- |
 | 1 | Duke | ACC | **1,309** | `2026-11-25` vs UConn (8–17) | `2026-12-01` vs Florida |
 | 2 | UNLV | Mountain West | **1,303** | `2026-11-28` vs UT Rio Grande (13–28) | `2026-12-02` vs San Francisco |
-| 3 | East Tennessee State | SoCon | **1,233** | `2026-11-29` vs Morehead St (7–17) | `2026-12-01` vs VA Lynchburg |
-| 4 | **Oakland** | Horizon League | **1,208** | `2026-11-27` vs Houston (7–22) | `2026-12-02` vs N Kentucky |
+| 3 | East Tennessee State | SoCon | **1,234** | `2026-12-01` vs VA Lynchburg (9–37) | `2026-12-05` vs VMI |
+| 4 | **Oakland** | Horizon League | **1,208** | `2026-11-27` vs Houston (7–22) | `2026-12-02` vs Northern Kentucky |
 | 5 | Texas | SEC | **1,206** | `2026-11-27` vs Saint Mary's (1–15) | `2026-12-01` vs Louisville |
 | 6 | Pacific | WCC | **1,203** | `2026-11-27` vs UC Davis (13–24) | `2026-12-02` vs Nevada |
 | 7 | Marshall | Sun Belt | **1,139** | `2026-11-28` vs East Texas A&M (12–25) | `2026-12-02` vs UNC Wilmington |
