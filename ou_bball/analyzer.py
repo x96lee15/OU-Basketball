@@ -14,6 +14,7 @@ from typing import Any, Optional
 from ou_bball.config import DEFAULT_BUILD_DIR, DEFAULT_OUTPUT_CSV
 from ou_bball.normalize import (
     compute_elapsed_seconds,
+    extract_opponent_rank,
     is_oakland_team_label,
     normalize_opponent_name,
     normalize_player_name,
@@ -241,7 +242,11 @@ def analyze_game_record(game: dict[str, Any]) -> tuple[dict[str, Any], Optional[
     game_id = game.get("game_id", "Unknown")
     location = game.get("location", "Unknown")
     opponent = normalize_opponent_name(game.get("opponent_raw") or game.get("opponent"))
-    opponent_rank = game.get("opponent_rank")
+    opponent_rank = (
+        extract_opponent_rank(game.get("opponent_raw"))
+        if game.get("opponent_raw")
+        else game.get("opponent_rank")
+    )
     result = game.get("result") or ""
     oak_score = game.get("oakland_score")
     opp_score = game.get("opponent_score")

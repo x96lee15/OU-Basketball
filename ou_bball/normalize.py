@@ -309,10 +309,10 @@ def normalize_opponent_name(raw_opponent: Optional[str]) -> str:
     name = re.sub(r"\s*\([^)]*\)", "", name).strip()
 
     # Strip ranking / seed prefixes:
-    #   '#7 Michigan', '#11/18 Michigan State', '#RV Boise State', '[7] Northern Kentucky',
-    #   'No. 11 Kansas', 'No. 5 seed IPFW', '#4 seed Texas', 'RV/RV Illinois'
+    #   '#7 Michigan', '#11/18 Michigan State', '#RV/23 Michigan State', '#RV Boise State',
+    #   '[7] Northern Kentucky', 'No. 11 Kansas', 'No. 5 seed IPFW', '#4 seed Texas', 'RV/RV Illinois'
     name = re.sub(
-        r"^(?:\[\d+\]\s*|#\s*(?:RV|\d+(?:/\d+)?)|No\.?\s*\d+(?:/\d+)?|RV(?:/RV)?)\s*(?:seed\s+)?",
+        r"^(?:\[\d+\]\s*|#\s*(?:RV|\d+)(?:/(?:RV|\d+))?|No\.?\s*(?:RV|\d+)(?:/(?:RV|\d+))?|RV(?:/(?:RV|\d+))?|/\d+)\s*(?:seed\s+)?",
         "",
         name,
         flags=re.IGNORECASE,
@@ -341,16 +341,20 @@ def normalize_opponent_name(raw_opponent: Optional[str]) -> str:
 
 
 def extract_opponent_rank(raw_opponent: Optional[str]) -> Optional[int]:
-    """Extract AP/Coaches poll rank if present in raw opponent name (e.g. '#7 Michigan' -> 7)."""
+    """Extract AP/Coaches poll rank if present in raw opponent name (e.g. '#7 Michigan' -> 7, '#RV/23 Michigan State' -> 23)."""
     if not raw_opponent:
         return None
     text = raw_opponent.replace("_", " ").strip()
     # Ignore tournament seeds like "#4 seed Texas" or "No. 5 seed IPFW"
     if re.search(r"seed\b", text, re.IGNORECASE):
         return None
-    m = re.match(r"^(?:#|No\.?\s*)(\d{1,2})(?:/\d{1,2})?\b", text, re.IGNORECASE)
+    m = re.match(
+        r"^(?:(?:#\s*|No\.?\s*)(\d{1,2})(?:/(?:RV|\d{1,2}))?|(?:#\s*|No\.?\s*)?RV/(\d{1,2}))\b",
+        text,
+        re.IGNORECASE,
+    )
     if m:
-        rank = int(m.group(1))
+        rank = int(m.group(1) or m.group(2))
         if 1 <= rank <= 25:
             return rank
     return None
