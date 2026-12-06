@@ -1,16 +1,16 @@
 <#
 .SYNOPSIS
-    One-command updater for the GrizzThree (Oakland University 3-Point Analytics) website.
+    One-command updater for the GrizzThree (Oakland University 3-Point Analytics) website on GitHub Pages.
 
 .DESCRIPTION
     1. Scrapes new Oakland games for the current season (plus live NCAA Top 10 3-point streaks & current OU roster)
     2. Regenerates oakland_complete_3pt_stats.csv, Markdown/HTML reports, and web/public/data/ou_3pt_data.json
     3. Builds the GrizzThree React production bundle (web/dist)
-    4. Deploys web/dist to Netlify (https://grizz-three.netlify.app)
+    4. Publishes web/dist to the gh-pages branch (https://x96lee15.github.io/OU-Basketball/)
 
 .EXAMPLE
     .\update_website.ps1
-    Standard update: scrapes new 2026-27 games, updates NCAA Top 10 streaks & roster, builds, and deploys.
+    Standard update: scrapes new 2026-27 games, updates NCAA Top 10 streaks & roster, builds, and deploys to GitHub Pages.
 
 .EXAMPLE
     .\update_website.ps1 -StreaksOnly
@@ -18,7 +18,7 @@
 
 .EXAMPLE
     .\update_website.ps1 -NoDeploy
-    Updates local CSV, reports, and web build without pushing to Netlify.
+    Updates local CSV, reports, and web build without pushing to GitHub Pages.
 
 .EXAMPLE
     .\update_website.ps1 -Force
@@ -38,10 +38,11 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$SiteId = "b121dd0c-311e-4799-b431-a72465eccef5"
-$SiteUrl = "https://grizz-three.netlify.app"
+$SiteUrl = "https://x96lee15.github.io/OU-Basketball/"
+$PagesBranch = "gh-pages"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $WebDir = Join-Path $RepoRoot "web"
+$DistDir = Join-Path $WebDir "dist"
 
 function Write-Step {
     param([string]$Message)
@@ -60,6 +61,7 @@ Push-Location $RepoRoot
 try {
     Assert-Command "python"
     Assert-Command "npm"
+    Assert-Command "git"
 
     Write-Host "========================================================" -ForegroundColor DarkYellow
     Write-Host "  GrizzThree Website Updater ($SiteUrl)" -ForegroundColor White
@@ -73,12 +75,14 @@ try {
 
         & python main.py roster
         if ($LASTEXITCODE -ne 0) { throw "Roster sync & report refresh failed (exit code $LASTEXITCODE)." }
-    } else {
+    }
+    else {
         $pyArgs = @("main.py", "run")
         if (-not $AllSeasons) {
             $pyArgs += @("--seasons", $Season)
             Write-Step "Scraping $Season Oakland games, syncing NCAA Top 10 streaks & roster, and generating reports..."
-        } else {
+        }
+        else {
             Write-Step "Scraping ALL seasons, syncing NCAA Top 10 streaks & roster, and generating reports..."
         }
         if ($Force) {
@@ -100,53 +104,61 @@ try {
     & npm --prefix $WebDir run build
     if ($LASTEXITCODE -ne 0) { throw "Web production build failed (exit code $LASTEXITCODE)." }
 
-    # 3. Deploy to Netlify
+    # 3. Deploy web/dist to GitHub Pages (gh-pages branch) using an isolated temp directory
     if ($NoDeploy) {
-        Write-Step "Skipping Netlify deploy (-NoDeploy specified)."
+        Write-Step "Skipping GitHub Pages deploy (-NoDeploy specified)."
     } else {
-        Write-Step "Deploying web/dist to Netlify ($SiteUrl)..."
+        Write-Step "Deploying web/dist to GitHub Pages ($PagesBranch branch)..."
 
-        # Use global netlify CLI if installed, otherwise npx netlify-cli
-        $useGlobalNetlify = [bool](Get-Command "netlify" -ErrorAction SilentlyContinue)
+        $remoteUrl = (& git remote get-url origin).Trim()
+        if ($LASTEXITCODE -ne 0 -or -not $remoteUrl) {
+            throw "Could not determine git 'origin' remote URL."
+        }
 
-        Push-Location $WebDir
+        $gitUserName = (& git config user.name)
+        $gitUserEmail = (& git config user.email)
+        $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("grizzthree-gh-pages-" + [System.Guid]::NewGuid().ToString("N"))
+        New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
+
         try {
-            # Verify Netlify authentication; prompt browser login once if not logged in
-            $prevErrPref = $ErrorActionPreference
-            $ErrorActionPreference = "Continue"
-            if ($useGlobalNetlify) {
-                $statusOut = & netlify status 2>&1
-                $statusCode = $LASTEXITCODE
-            } else {
-                $statusOut = & npx --yes netlify-cli status 2>&1
-                $statusCode = $LASTEXITCODE
-            }
-            $ErrorActionPreference = $prevErrPref
+            Copy-Item -Path (Join-Path $DistDir "*") -Destination $tempDir -Recurse -Force
+            # Disable Jekyll processing and provide SPA 404 fallback
+            New-Item -ItemType File -Path (Join-Path $tempDir ".nojekyll") -Force | Out-Null
+            Copy-Item -Path (Join-Path $DistDir "index.html") -Destination (Join-Path $tempDir "404.html") -Force
 
-            if ($statusCode -ne 0 -or ($statusOut -match "Not logged in|You don't appear to be in a folder")) {
-                if ($statusOut -match "Not logged in" -or $statusCode -ne 0) {
-                    Write-Host "One-time Netlify login required - opening browser to sign in..." -ForegroundColor Cyan
-                    if ($useGlobalNetlify) {
-                        & netlify login
-                    } else {
-                        & npx --yes netlify-cli login
-                    }
-                    if ($LASTEXITCODE -ne 0) { throw "Netlify login failed or was cancelled." }
-                }
-            }
+            Push-Location $tempDir
+            try {
+                & git init -q
+                if ($LASTEXITCODE -ne 0) { throw "git init failed." }
 
-            if ($useGlobalNetlify) {
-                & netlify deploy --prod --dir=dist --site=$SiteId
-            } else {
-                & npx --yes netlify-cli deploy --prod --dir=dist --site=$SiteId
+                if ($gitUserName) { & git config user.name $gitUserName }
+                if ($gitUserEmail) { & git config user.email $gitUserEmail }
+
+                & git add -A
+                if ($LASTEXITCODE -ne 0) { throw "git add failed." }
+
+                $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm"
+                & git commit -q -m "Deploy GrizzThree ($timestamp)"
+                if ($LASTEXITCODE -ne 0) { throw "git commit failed." }
+
+                & git push --force $remoteUrl "HEAD:refs/heads/$PagesBranch"
+                if ($LASTEXITCODE -ne 0) { throw "git push to $PagesBranch failed." }
+            } finally {
+                Pop-Location
             }
-            if ($LASTEXITCODE -ne 0) { throw "Netlify deploy failed (exit code $LASTEXITCODE)." }
         } finally {
-            Pop-Location
+            if (Test-Path $tempDir) {
+                Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
+        }
+        finally {
+            if (Test-Path $tempDir) {
+                Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
+            }
         }
     }
 
-    # 4. Optional Git commit & push
+    # 4. Optional Git commit & push on main branch
     if ($GitPush) {
         Write-Step "Committing and pushing updated stats & report to GitHub..."
         & git add oakland_complete_3pt_stats.csv reports/oakland_3pt_report.md
@@ -157,7 +169,8 @@ try {
             if ($LASTEXITCODE -ne 0) { throw "git commit failed." }
             & git push
             if ($LASTEXITCODE -ne 0) { throw "git push failed." }
-        } else {
+        }
+        else {
             Write-Host "No data changes to commit." -ForegroundColor Gray
         }
     }
@@ -167,9 +180,13 @@ try {
     if ($NoDeploy) {
         Write-Host "  Local update & build complete!" -ForegroundColor Green
     } else {
-        Write-Host "  Update complete! Live at: $SiteUrl" -ForegroundColor Green
+        Write-Host "  Deploy complete! Live at: $SiteUrl" -ForegroundColor Green
+    }
+    else {
+        Write-Host "  Deploy complete! Live at: $SiteUrl" -ForegroundColor Green
     }
     Write-Host "========================================================" -ForegroundColor Green
-} finally {
+}
+finally {
     Pop-Location
 }

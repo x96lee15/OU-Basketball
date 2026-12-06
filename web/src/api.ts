@@ -7,20 +7,27 @@ export interface SyncResponse {
 }
 
 export async function loadDataset(): Promise<{ data: DatasetPayload; mode: 'api' | 'static' }> {
-  // Try live Express API first; fall back seamlessly to static JSON bundle (e.g. Netlify / vite preview).
-  try {
-    const res = await fetch('/api/data');
-    if (res.ok) {
-      const ct = res.headers.get('content-type') || '';
-      if (ct.includes('application/json')) {
-        return { data: (await res.json()) as DatasetPayload, mode: 'api' };
+  // Try live Express API only when running locally; avoids a 404 console warning on GitHub Pages / static hosts.
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  if (isLocalHost) {
+    try {
+      const res = await fetch('/api/data');
+      if (res.ok) {
+        const ct = res.headers.get('content-type') || '';
+        if (ct.includes('application/json')) {
+          return { data: (await res.json()) as DatasetPayload, mode: 'api' };
+        }
       }
+    } catch {
+      // Fall through to static file
     }
-  } catch {
-    // Fall through to static file
   }
 
-  const staticRes = await fetch('/data/ou_3pt_data.json');
+  const staticUrl = `${import.meta.env.BASE_URL}data/ou_3pt_data.json`;
+  const staticRes = await fetch(staticUrl);
   if (!staticRes.ok) {
     throw new Error(`Failed to load dataset (HTTP ${staticRes.status}). Run "python main.py report" first.`);
   }
