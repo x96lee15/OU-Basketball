@@ -153,8 +153,8 @@ try {
 
     # 4. Optional Git commit & push on main branch
     if ($GitPush) {
-        Write-Step "Committing and pushing updated stats & report to GitHub..."
-        & git add oakland_complete_3pt_stats.csv reports/oakland_3pt_report.md
+        Write-Step "Committing and pushing updated stats CSV to GitHub..."
+        & git add oakland_complete_3pt_stats.csv
         $diffCheck = & git diff --cached --name-only
         if ($diffCheck) {
             $today = Get-Date -Format "yyyy-MM-dd"
