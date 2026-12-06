@@ -26,8 +26,8 @@ export async function loadDataset(): Promise<{ data: DatasetPayload; mode: 'api'
     }
   }
 
-  const staticUrl = `${import.meta.env.BASE_URL}data/ou_3pt_data.json`;
-  const staticRes = await fetch(staticUrl);
+  const staticUrl = `${import.meta.env.BASE_URL}data/ou_3pt_data.json?v=${Date.now()}`;
+  const staticRes = await fetch(staticUrl, { cache: 'no-cache' });
   if (!staticRes.ok) {
     throw new Error(`Failed to load dataset (HTTP ${staticRes.status}). Run "python main.py report" first.`);
   }
