@@ -1,36 +1,36 @@
 # Oakland University Men's Basketball — 3-Point Statistics Report
 
-Generated from `oakland_complete_3pt_stats.csv` covering **594** regular-season/postseason games (`2008-09–2026-27`, **593** with play-by-play timing).
+Generated from `oakland_complete_3pt_stats.csv` covering **595** regular-season/postseason games (`2008-09–2026-27`, **594** with play-by-play timing).
 
 ## Active 3-Pointer Streak
-- **Consecutive Games With a Made 3-Pointer:** **1,209** (4th among NCAA D-I (behind Duke, UNLV, and East Tennessee State))
+- **Consecutive Games With a Made 3-Pointer:** **1,210** (4th among NCAA D-I (behind Duke, UNLV, and East Tennessee State))
 - **Last Game Without a 3-Pointer:** `1988-01-30` vs. Wayne State (38.8 years ago)
 - **Historical Note:** UNLV is the only school to make a 3-pointer in every game since the 3-point line was introduced in 1986–87.
-- **Latest Game Extension:** `2026-12-02` vs. Northern Kentucky — `5–20` from 3 (1st 3PT: Warren Marshall IV, 1st Half `04:46`)
-- **Next Game:** `2026-12-05` (2:00 PM ET) at IU Indianapolis — going for game **#1,210**
-- **Verification Anchor:** Official OU Game Notes (`1,206` through `2026-11-18`) + `3` subsequent game(s).
+- **Latest Game Extension:** `2026-12-05` at IU Indy — `9–24` from 3 (1st 3PT: Ryder Bradley, 1st Half `18:11`)
+- **Next Game:** `2026-12-08` (9:00 PM ET) at Arkansas — going for game **#1,211**
+- **Verification Anchor:** Official OU Game Notes (`1,206` through `2026-11-18`) + `4` subsequent game(s).
 
 ## NCAA Division I Longest Active 3-Point Streaks (Top 10)
 | Rk | School | Conf | Streak | Latest Game | Next Game |
 | ---: | :--- | :--- | ---: | :--- | :--- |
-| 1 | Duke | ACC | **1,310** | `2026-12-01` vs Florida (8–22) | `2026-12-04` vs Harvard |
-| 2 | UNLV | Mountain West | **1,304** | `2026-12-02` vs San Francisco (3–11) | `2026-12-05` vs San Diego State |
-| 3 | East Tennessee State | SoCon | **1,234** | `2026-12-01` vs VA Lynchburg (9–37) | `2026-12-05` vs VMI |
-| 4 | **Oakland** | Horizon League | **1,209** | `2026-12-02` vs Northern Kentucky (5–20) | `2026-12-05` vs IU Indianapolis |
+| 1 | Duke | ACC | **1,311** | `2026-12-04` vs Harvard (7–23) | `2026-12-08` vs Georgia |
+| 2 | UNLV | Mountain West | **1,305** | `2026-12-05` vs San Diego St (8–30) | `2026-12-12` vs Washington State |
+| 3 | East Tennessee State | SoCon | **1,235** | `2026-12-05` vs VMI (11–38) | `2026-12-08` vs Presbyterian |
+| 4 | **Oakland** | Horizon League | **1,210** | `2026-12-05` vs IU Indy (9–24) | `2026-12-08` vs Arkansas |
 | 5 | Texas | SEC | **1,207** | `2026-12-01` vs Louisville (7–19) | `2026-12-08` vs Jackson State |
 | 6 | Pacific | WCC | **1,204** | `2026-12-02` vs Nevada (8–21) | `2026-12-06` vs Stanford |
 | 7 | Marshall | Sun Belt | **1,140** | `2026-12-02` vs UNC Wilmington (6–27) | `2026-12-05` vs Bethune-Cookman |
 | 8 | Gonzaga | Pac-12 | **1,138** | `2026-12-02` vs Eastern Oregon (6–18) | `2026-12-05` vs UCLA |
 | 9 | Princeton | Ivy League | **1,119** | `2026-12-03` vs Vermont (7–15) | `2026-12-06` vs Northeastern |
-| 10 | Creighton | Big East | **1,099** | `2026-11-28` vs Louisville (6–20) | `2026-12-05` vs Nebraska |
+| 10 | Creighton | Big East | **1,100** | `2026-12-05` vs Nebraska (13–38) | `2026-12-12` vs Gonzaga |
 
 ## Key Timing Summary
 - **Fastest 1st 3-Pointer:** `6s` elapsed (0:06)
 - **Longest Wait for 1st 3-Pointer:** `1626s` elapsed (27:06)
 - **Median / Mean Time to 1st 3-Pointer:** `3:24` median / `4:55` mean
-- **Peak Minute:** Minute `1–2` (**106** games)
-- **First 5 Minutes:** **392** games (**66.1%**)
-- **1st Half vs 2nd Half:** **582** (98.1%) in 1st Half; **11** in 2nd Half (record: `2-9`)
+- **Peak Minute:** Minute `1–2` (**107** games)
+- **First 5 Minutes:** **393** games (**66.2%**)
+- **1st Half vs 2nd Half:** **583** (98.1%) in 1st Half; **11** in 2nd Half (record: `2-9`)
 
 ## Fastest 1st 3-Pointer Made (Top 5)
 | Elapsed | Half & Clock | Date | Season | Opponent | Player | Score (3PT) |
@@ -101,10 +101,10 @@ Generated from `oakland_complete_3pt_stats.csv` covering **594** regular-season/
 | Elapsed Min | Half | Games | W–L | Share | Cumulative |
 | :--- | :--- | ---: | :--- | ---: | ---: |
 | 0–1 | 1st Half | 86 | 57–29 | 14.5% | 14.5% |
-| 1–2 | 1st Half | 106 | 63–43 | 17.9% | 32.4% |
-| 2–3 | 1st Half | 80 | 50–30 | 13.5% | 45.9% |
-| 3–4 | 1st Half | 68 | 36–32 | 11.5% | 57.3% |
-| 4–5 | 1st Half | 52 | 18–34 | 8.8% | 66.1% |
+| 1–2 | 1st Half | 107 | 63–44 | 18.0% | 32.5% |
+| 2–3 | 1st Half | 80 | 50–30 | 13.5% | 46.0% |
+| 3–4 | 1st Half | 68 | 36–32 | 11.4% | 57.4% |
+| 4–5 | 1st Half | 52 | 18–34 | 8.8% | 66.2% |
 | 5–6 | 1st Half | 32 | 16–16 | 5.4% | 71.5% |
 | 6–7 | 1st Half | 29 | 19–10 | 4.9% | 76.4% |
 | 7–8 | 1st Half | 25 | 12–13 | 4.2% | 80.6% |
@@ -129,7 +129,7 @@ Generated from `oakland_complete_3pt_stats.csv` covering **594** regular-season/
 | 26–27 | 2nd Half | 1 | 0–1 | 0.2% | 99.8% |
 | 27–28 | 2nd Half | 1 | 0–1 | 0.2% | 100.0% |
 
-## Players by Total First 3-Pointers Made (67 players)
+## Players by Total First 3-Pointers Made (68 players)
 | Rank | Player | First 3s | Roster Status |
 | ---: | :--- | ---: | :--- |
 | 1 | Travis Bader | 60 |  |
@@ -199,6 +199,7 @@ Generated from `oakland_complete_3pt_stats.csv` covering **594** regular-season/
 | 65 | Madison Monroe | 1 |  |
 | 66 | Michael Houge | 1 |  |
 | 67 | RJ Taylor | 1 | **Current 2026-27 Roster** (#10 · G · Sr.) |
+| 68 | Ryder Bradley | 1 | **Current 2026-27 Roster** (#3 · G · So.) |
 
 ### Current 2026-27 OU Roster (15 players)
 Nassim Mashhour (#0), Hamoudy Mashhour (#1), Chris Fields Jr. (#2), Ryder Bradley (#3), William Kassi (#4), Brady Swartz (#5), Camden Thompson (#6), Ivan Stojanovski (#7), RJ Taylor (#10), Deuce Hamilton (#11), Warren Marshall IV (#13), Josh Hill (#14), Isaiah Theodile (#21), Nate Ahner (#22), Belal El Shakery (#24).

@@ -75,14 +75,12 @@ try {
 
         & python main.py roster
         if ($LASTEXITCODE -ne 0) { throw "Roster sync & report refresh failed (exit code $LASTEXITCODE)." }
-    }
-    else {
+    } else {
         $pyArgs = @("main.py", "run")
         if (-not $AllSeasons) {
             $pyArgs += @("--seasons", $Season)
             Write-Step "Scraping $Season Oakland games, syncing NCAA Top 10 streaks & roster, and generating reports..."
-        }
-        else {
+        } else {
             Write-Step "Scraping ALL seasons, syncing NCAA Top 10 streaks & roster, and generating reports..."
         }
         if ($Force) {
@@ -151,11 +149,6 @@ try {
                 Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
             }
         }
-        finally {
-            if (Test-Path $tempDir) {
-                Remove-Item -Path $tempDir -Recurse -Force -ErrorAction SilentlyContinue
-            }
-        }
     }
 
     # 4. Optional Git commit & push on main branch
@@ -169,8 +162,7 @@ try {
             if ($LASTEXITCODE -ne 0) { throw "git commit failed." }
             & git push
             if ($LASTEXITCODE -ne 0) { throw "git push failed." }
-        }
-        else {
+        } else {
             Write-Host "No data changes to commit." -ForegroundColor Gray
         }
     }
@@ -182,11 +174,7 @@ try {
     } else {
         Write-Host "  Deploy complete! Live at: $SiteUrl" -ForegroundColor Green
     }
-    else {
-        Write-Host "  Deploy complete! Live at: $SiteUrl" -ForegroundColor Green
-    }
     Write-Host "========================================================" -ForegroundColor Green
-}
-finally {
+} finally {
     Pop-Location
 }
