@@ -28,6 +28,33 @@ from ou_bball.roster import sync_current_roster
 from ou_bball.scraper import scrape_all_seasons
 
 
+def _print_ncaa_new_games(ncaa_res: dict) -> None:
+    """Print newly synced games across the tracked NCAA Top 10/12 streak programs."""
+    new_games = ncaa_res.get("newGames") or []
+    print(
+        f"NCAA Top Streaks synced: {len(ncaa_res['teams'])} programs checked, "
+        f"{len(new_games)} new game(s) added (errors={len(ncaa_res.get('errors', []))})."
+    )
+    if not new_games:
+        return
+    print("  New Top 10 / Tracked Streak Games:")
+    for g in new_games:
+        prep = "at" if g.get("location") == "Away" else "vs."
+        score = (g.get("score") or "").replace("\u2013", "-")
+        res = f"{g['result']} {score}".strip() if g.get("result") else score
+        three_str = f"{g['threePm']}-{g.get('threePa', '?')} 3PT"
+        if g.get("snapped"):
+            tag = "STREAK SNAPPED!"
+        elif g.get("closeCall"):
+            tag = "CLOSE CALL"
+        else:
+            tag = "EXTENDED"
+        print(
+            f"    + {g['date']}  {g['school']:20s}  {prep} {g['opponent']:20s}  "
+            f"{res:10s}  {three_str:10s}  -> {g['streakCount']:,} [{tag}]"
+        )
+
+
 def _configure_logging(verbose: bool) -> None:
     level = logging.DEBUG if verbose else logging.INFO
     logging.basicConfig(
@@ -198,10 +225,7 @@ def main(argv: list[str] | None = None) -> int:
         if not getattr(args, "skip_ncaa_streaks", False):
             try:
                 ncaa_res = sync_ncaa_streaks(cache_path=DEFAULT_NCAA_STREAKS_CACHE)
-                print(
-                    f"NCAA Top Streaks synced: {len(ncaa_res['teams'])} programs checked "
-                    f"(errors={len(ncaa_res.get('errors', []))})."
-                )
+                _print_ncaa_new_games(ncaa_res)
             except Exception as exc:
                 logging.getLogger(__name__).warning("Skipping NCAA streaks sync due to error: %s", exc)
         try:
@@ -262,7 +286,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "streaks":
         ncaa_res = sync_ncaa_streaks(cache_path=DEFAULT_NCAA_STREAKS_CACHE)
-        print(f"\nSynced {len(ncaa_res['teams'])} NCAA D-I active 3-point streak programs:")
+        _print_ncaa_new_games(ncaa_res)
+        print(f"\nCurrent NCAA D-I active 3-point streak leaderboard ({len(ncaa_res['teams'])} tracked):")
         for idx, t in enumerate(ncaa_res["teams"], 1):
             status = "ACTIVE" if t["active"] else f"SNAPPED ({t['snappedDate']})"
             lg = t.get("latestGame")

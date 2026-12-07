@@ -537,6 +537,7 @@ def sync_ncaa_streaks(
 
     results: list[dict[str, Any]] = []
     errors: list[str] = []
+    new_games: list[dict[str, Any]] = []
 
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         future_map = {
@@ -549,6 +550,24 @@ def sync_ncaa_streaks(
                 entry, new_boxes = fut.result()
                 cached_events.update(new_boxes)
                 results.append(entry)
+                for box in new_boxes.values():
+                    pm = box.get("threePm")
+                    new_games.append(
+                        {
+                            "school": prog.school,
+                            "date": box.get("date") or "",
+                            "opponent": box.get("opponent") or "",
+                            "location": box.get("location") or "Home",
+                            "result": box.get("result"),
+                            "score": box.get("score"),
+                            "threePm": pm,
+                            "threePa": box.get("threePa"),
+                            "streakCount": entry["count"],
+                            "active": entry["active"],
+                            "snapped": pm == 0,
+                            "closeCall": pm is not None and 1 <= pm <= 2,
+                        }
+                    )
             except Exception as exc:
                 logger.warning("Failed syncing NCAA streak for %s: %s", prog.school, exc)
                 errors.append(f"{prog.school}: {exc}")
@@ -556,6 +575,8 @@ def sync_ncaa_streaks(
                     results.append(existing_teams[prog.school])
                 else:
                     results.append(evaluate_team_streak(prog, []))
+
+    new_games.sort(key=lambda g: (g["date"], g["school"]))
 
     payload = {
         "syncedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -572,11 +593,13 @@ def sync_ncaa_streaks(
         json.dump(payload, f, indent=2)
 
     logger.info(
-        "Synced %d NCAA active 3-point streak programs -> %s (errors=%d)",
+        "Synced %d NCAA active 3-point streak programs -> %s (%d new game(s), errors=%d)",
         len(results),
         cache_path,
+        len(new_games),
         len(errors),
     )
+    payload["newGames"] = new_games
     return payload
 
 
