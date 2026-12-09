@@ -59,6 +59,9 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(normalize_opponent_name("#7Michigan"), "Michigan")
         self.assertEqual(normalize_opponent_name("#11/18 Michigan State"), "Michigan State")
         self.assertEqual(normalize_opponent_name("#RV/23 Michigan State"), "Michigan State")
+        self.assertEqual(normalize_opponent_name("[RV] Arkansas"), "Arkansas")
+        self.assertEqual(normalize_opponent_name("[RV/RV] Arkansas"), "Arkansas")
+        self.assertEqual(normalize_opponent_name("[7] Northern Kentucky"), "Northern Kentucky")
         self.assertEqual(normalize_opponent_name("No. 5 seed IPFW (Semifinals)"), "Purdue Fort Wayne")
         self.assertEqual(normalize_opponent_name("University_of_Illinois_-_Chicago"), "UIC")
         self.assertEqual(normalize_opponent_name("South_Dakota_St."), "South Dakota State")
@@ -73,6 +76,7 @@ class NormalizationTests(unittest.TestCase):
         self.assertEqual(extract_opponent_rank("No. 3 Kansas"), 3)
         self.assertIsNone(extract_opponent_rank("#4 seed Texas"))
         self.assertIsNone(extract_opponent_rank("#RV Boise State"))
+        self.assertIsNone(extract_opponent_rank("[RV] Arkansas"))
 
     def test_team_label_resolution(self) -> None:
         for lbl in ("OAK", "Oak", "Oakland", "Oakland University", "OU", "M-514", "Golden Grizzlies"):

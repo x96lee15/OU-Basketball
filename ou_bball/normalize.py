@@ -310,9 +310,9 @@ def normalize_opponent_name(raw_opponent: Optional[str]) -> str:
 
     # Strip ranking / seed prefixes:
     #   '#7 Michigan', '#11/18 Michigan State', '#RV/23 Michigan State', '#RV Boise State',
-    #   '[7] Northern Kentucky', 'No. 11 Kansas', 'No. 5 seed IPFW', '#4 seed Texas', 'RV/RV Illinois'
+    #   '[7] Northern Kentucky', '[RV] Arkansas', 'No. 11 Kansas', 'No. 5 seed IPFW', '#4 seed Texas', 'RV/RV Illinois'
     name = re.sub(
-        r"^(?:\[\d+\]\s*|#\s*(?:RV|\d+)(?:/(?:RV|\d+))?|No\.?\s*(?:RV|\d+)(?:/(?:RV|\d+))?|RV(?:/(?:RV|\d+))?|/\d+)\s*(?:seed\s+)?",
+        r"^(?:\[#?(?:RV|\d+)(?:/(?:RV|\d+))?\]\s*|#\s*(?:RV|\d+)(?:/(?:RV|\d+))?|No\.?\s*(?:RV|\d+)(?:/(?:RV|\d+))?|RV(?:/(?:RV|\d+))?|/\d+)\s*(?:seed\s+)?",
         "",
         name,
         flags=re.IGNORECASE,
