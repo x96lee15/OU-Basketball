@@ -15,15 +15,16 @@ import re
 from typing import Any
 
 from ou_bball.config import DEFAULT_BUILD_DIR, DEFAULT_HISTORICAL_ARCHIVE
+from ou_bball.pbp_analytics import enrich_3pt_plays
 
 
 def _compact_game_record(game: dict[str, Any]) -> dict[str, Any]:
-    """Keep all game metadata and only 3-point play-by-play events."""
+    """Keep all game metadata and enriched 3-point play-by-play events."""
     compact = dict(game)
     plays = game.get("plays") or []
     # Preserve explicit pbp_available before stripping non-3pt plays
     compact["pbp_available"] = bool(game.get("pbp_available", len(plays) >= 10))
-    compact["plays"] = [p for p in plays if isinstance(p, dict) and p.get("shot_type") == "3pt"]
+    compact["plays"] = enrich_3pt_plays(game)
     return compact
 
 

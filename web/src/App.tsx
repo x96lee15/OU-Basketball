@@ -1,4 +1,5 @@
 import {
+  Activity,
   BarChart3,
   CheckCircle2,
   Flame,
@@ -11,6 +12,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { computeHeadlineStats, formatElapsed, formatPeriodShort } from './analytics';
 import { loadDataset, syncCurrentSeason } from './api';
+import { DeepAnalyticsView } from './components/DeepAnalyticsView';
 import { GameDossierDrawer } from './components/GameDossierDrawer';
 import { GameLogTable } from './components/GameLogTable';
 import { NcaaStreaksView } from './components/NcaaStreaksView';
@@ -21,7 +23,7 @@ import { StreaksView } from './components/StreaksView';
 import { TimingHistogramView } from './components/TimingHistogramView';
 import type { DatasetPayload, GameRecord } from './types';
 
-type TabKey = 'games' | 'timing' | 'streaks' | 'ncaa' | 'players' | 'seasons';
+type TabKey = 'games' | 'timing' | 'analytics' | 'streaks' | 'ncaa' | 'players' | 'seasons';
 
 export default function App() {
   const [tab, setTab] = useState<TabKey>('games');
@@ -120,7 +122,14 @@ export default function App() {
               className={`nav-tab ${tab === 'timing' ? 'active' : ''}`}
               onClick={() => setTab('timing')}
             >
-              <BarChart3 size={14} /> Timing &amp; Histogram
+              <BarChart3 size={14} /> Timing
+            </button>
+            <button
+              type="button"
+              className={`nav-tab ${tab === 'analytics' ? 'active' : ''}`}
+              onClick={() => setTab('analytics')}
+            >
+              <Activity size={14} /> Analytics
             </button>
             <button
               type="button"
@@ -425,6 +434,21 @@ export default function App() {
               />
             )}
 
+            {tab === 'analytics' && (
+              <DeepAnalyticsView
+                analytics={payload.deepAnalytics}
+                games={payload.games}
+                onSelectGame={(g) => {
+                  setSelectedPlayer(null);
+                  setSelectedGame(g);
+                }}
+                onSelectPlayer={(p) => {
+                  setSelectedGame(null);
+                  setSelectedPlayer(p);
+                }}
+              />
+            )}
+
             {tab === 'streaks' && (
               <StreaksView
                 games={payload.games}
@@ -459,9 +483,14 @@ export default function App() {
               <PlayersView
                 games={payload.games}
                 currentRoster={payload.currentRoster}
+                deepAnalytics={payload.deepAnalytics}
                 onSelectPlayer={(p) => {
                   setSelectedGame(null);
                   setSelectedPlayer(p);
+                }}
+                onSelectGame={(g) => {
+                  setSelectedPlayer(null);
+                  setSelectedGame(g);
                 }}
               />
             )}

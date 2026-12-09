@@ -4,6 +4,9 @@ export interface ThreePtShotEvent {
   side: 'oakland' | 'opponent';
   player: string;
   made: boolean;
+  assistedBy?: string;
+  secondChance?: boolean;
+  clutch?: boolean;
 }
 
 export interface GameRecord {
@@ -164,6 +167,190 @@ export interface CurrentRosterPayload {
   players: RosterPlayer[];
 }
 
+export interface WinRateBucket {
+  label: string;
+  games: number;
+  wins: number;
+  losses: number;
+  winPct: number;
+}
+
+export interface LocationSplit {
+  location: string;
+  games: number;
+  wins: number;
+  losses: number;
+  winPct: number;
+  oak3pmPerGame: number;
+  oak3paPerGame: number;
+  oak3pPct: number;
+  opp3pPct: number | null;
+}
+
+export interface HalfSplit {
+  label: string;
+  threePm: number;
+  threePa: number;
+  pct3p: number;
+  sharePct: number;
+}
+
+export interface SegmentSplit {
+  label: string;
+  threePm: number;
+  threePa: number;
+  pct3p: number;
+}
+
+export interface ClutchShooter {
+  player: string;
+  threePm: number;
+  threePa: number;
+  pct3p: number;
+  goAhead: number;
+  tying: number;
+  final2Min: number;
+}
+
+export interface NotableClutchShot {
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  result: 'W' | 'L' | null;
+  score: string;
+  player: string;
+  assistedBy: string | null;
+  period: string;
+  clock: string;
+  clockRem: number;
+  scoreBefore: string;
+  scoreAfter: string;
+  tag: string;
+}
+
+export interface ClockDrought {
+  durationSec: number;
+  durationFmt: string;
+  window: string;
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  result: 'W' | 'L' | null;
+  score: string;
+  oak3pm: number | null;
+  oak3pa: number | null;
+}
+
+export interface Career3ptPlayer {
+  player: string;
+  games: number;
+  threePm: number;
+  threePa: number;
+  pct3p: number;
+  assistedPct: number;
+  clutch3pm: number;
+  games5Plus: number;
+  games7Plus: number;
+  bestGame: string;
+  bestGameDate: string;
+  bestGameOpponent: string;
+  seasons: string[];
+}
+
+export interface SingleGameExplosion {
+  player: string;
+  made: number;
+  attempts: number;
+  pct3p: number;
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  result: 'W' | 'L' | null;
+  score: string;
+}
+
+export interface OpponentSplit {
+  opponent: string;
+  games: number;
+  wins: number;
+  losses: number;
+  winPct: number;
+  oak3pmPerGame: number;
+  oak3pPct: number;
+  opp3pmPerGame: number | null;
+  opp3pPct: number | null;
+  marginPerGame: number | null;
+}
+
+export interface OppTorchedGame {
+  gameDate: string;
+  gameId: string;
+  season: string;
+  opponent: string;
+  location: string;
+  result: 'W' | 'L' | null;
+  score: string;
+  opp3pm: number;
+  opp3pa: number;
+  opp3pPct: number;
+  oak3pm: number | null;
+  oak3pa: number | null;
+}
+
+export interface DeepAnalyticsPayload {
+  winningFormula: {
+    by3pmTier: WinRateBucket[];
+    by3pPctTier: WinRateBucket[];
+    by3pmDiff: WinRateBucket[];
+    byLocation: LocationSplit[];
+  };
+  shotContext: {
+    total3pm: number;
+    total3pa: number;
+    pct3p: number;
+    assisted3pm: number;
+    unassisted3pm: number;
+    assistedPct: number;
+    secondChance3pm: number;
+    secondChance3pa: number;
+    secondChancePct: number;
+    regular3pm: number;
+    regular3pa: number;
+    regularPct: number;
+    halfSplits: HalfSplit[];
+    segmentSplits: SegmentSplit[];
+  };
+  clutch: {
+    clutch3pm: number;
+    clutch3pa: number;
+    clutch3pPct: number;
+    final2Min3pm: number;
+    final2Min3pa: number;
+    final2Min3pPct: number;
+    goAhead3pm: number;
+    gameTying3pm: number;
+    final10Sec3pm: number;
+    topClutchShooters: ClutchShooter[];
+    notableClutchShots: NotableClutchShot[];
+  };
+  droughts: {
+    longestClockDroughts: ClockDrought[];
+  };
+  passerCombos: {
+    topAssisters: { player: string; assistsOn3s: number }[];
+    topDuos: { passer: string; shooter: string; count: number }[];
+  };
+  playerCareer3pt: Career3ptPlayer[];
+  topSingleGames: SingleGameExplosion[];
+  opponentBreakdown: {
+    opponents: OpponentSplit[];
+    mostOpp3pmGames: OppTorchedGame[];
+  };
+}
+
 export interface DatasetPayload {
   generatedAt: string;
   asOfDate: string;
@@ -173,6 +360,7 @@ export interface DatasetPayload {
   streak?: ThreePointStreak;
   ncaaStreaks?: NcaaStreaksPayload;
   currentRoster?: CurrentRosterPayload;
+  deepAnalytics?: DeepAnalyticsPayload;
   games: GameRecord[];
 }
 

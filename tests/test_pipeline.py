@@ -611,6 +611,52 @@ class CurrentRosterTests(unittest.TestCase):
             self.assertEqual(written2, 0)
             self.assertEqual(skipped2, 1)
 
+    def test_deep_pbp_analytics_assists_second_chance_and_clutch(self) -> None:
+        from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays
+
+        game = {
+            "season": "2015-16",
+            "game_date": "2016-02-01",
+            "game_id": "5001",
+            "opponent": "Detroit Mercy",
+            "location": "Home",
+            "oakland_score": 78,
+            "opponent_score": 76,
+            "plays": [
+                {"period": 2, "clock": "01:15", "team_side": "oakland", "event_type": "rebound", "event_detail": "REBOUND OFF by HAYES,JALEN", "score": {"OAK": 75, "UDM": 76}},
+                {"period": 2, "clock": "01:08", "team_side": "oakland", "player": "Max Hooper", "event_type": "shot", "shot_type": "3pt", "shot_result": "made", "score": {"OAK": 78, "UDM": 76}},
+                {"period": 2, "clock": "01:08", "team_side": "oakland", "player": "Kay Felder", "event_type": "assist", "event_detail": "ASSIST by FELDER,KAY", "score": {"OAK": 78, "UDM": 76}},
+            ],
+        }
+        enriched = enrich_3pt_plays(game)
+        self.assertEqual(len(enriched), 1)
+        self.assertEqual(enriched[0]["assisted_by"], "Kay Felder")
+        self.assertTrue(enriched[0]["second_chance"])
+        self.assertEqual(enriched[0]["oak_score_before"], 75)
+        self.assertEqual(enriched[0]["opp_score_before"], 76)
+
+        row = {
+            "Season": "2015-16", "Game_Date": "2016-02-01", "Game_ID": "5001",
+            "Location": "Home", "Opponent": "Detroit Mercy", "Result": "W",
+            "Oakland_Score": "78", "Opponent_Score": "76",
+            "Oakland_3PM": "10", "Oakland_3PA": "25", "Opponent_3PM": "7", "Opponent_3PA": "22",
+        }
+        ev_map = {
+            ("2015-16", "2016-02-01", "5001"): [
+                {
+                    "period": 2, "clock": "01:08", "side": "oakland", "player": "Max Hooper", "made": True,
+                    "assisted_by": "Kay Felder", "second_chance": True, "oak_score_before": 75, "opp_score_before": 76,
+                }
+            ]
+        }
+        deep = compute_deep_analytics([row], ev_map)
+        self.assertEqual(deep["shotContext"]["assisted3pm"], 1)
+        self.assertEqual(deep["shotContext"]["secondChance3pm"], 1)
+        self.assertEqual(deep["clutch"]["clutch3pm"], 1)
+        self.assertEqual(deep["clutch"]["goAhead3pm"], 1)
+        self.assertEqual(deep["passerCombos"]["topDuos"][0]["passer"], "Kay Felder")
+        self.assertEqual(deep["passerCombos"]["topDuos"][0]["shooter"], "Max Hooper")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -233,9 +233,24 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
                         <td>
                           <span className={`shot-dot ${ev.made ? 'made' : 'missed'}`} />
                           {ev.made ? 'Made 3PT' : 'Missed 3PT'}
+                          {ev.assistedBy && (
+                            <span style={{ marginLeft: 6, fontSize: 11.5, color: 'var(--ink-secondary)' }}>
+                              (ast. {ev.assistedBy})
+                            </span>
+                          )}
                           {isFirst && (
                             <span className="badge gold" style={{ marginLeft: 8 }}>
                               1st OU 3PT
+                            </span>
+                          )}
+                          {ev.clutch && (
+                            <span className="badge warn" style={{ marginLeft: 6, fontSize: 10 }}>
+                              Clutch
+                            </span>
+                          )}
+                          {ev.secondChance && (
+                            <span className="badge neutral" style={{ marginLeft: 6, fontSize: 10 }}>
+                              2nd Ch
                             </span>
                           )}
                         </td>

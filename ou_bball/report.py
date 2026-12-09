@@ -27,7 +27,8 @@ from ou_bball.config import (
     STREAK_NCAA_RANK_NOTE,
 )
 from ou_bball.ncaa_streaks import build_ncaa_streaks_leaderboard
-from ou_bball.normalize import normalize_player_name
+from ou_bball.normalize import clock_to_seconds_remaining, normalize_player_name
+from ou_bball.pbp_analytics import compute_deep_analytics, enrich_3pt_plays
 from ou_bball.roster import build_roster_lookup, canonical_roster_key, load_current_roster
 
 
@@ -1132,22 +1133,18 @@ def _load_3pt_events_by_game(build_dir: str) -> dict[tuple[str, str, str], list[
             str(game.get("game_id", "")),
         )
         shots: list[dict[str, Any]] = []
-        for p in game.get("plays") or []:
-            if p.get("shot_type") != "3pt":
-                continue
-            res = p.get("shot_result")
-            if res not in ("made", "missed"):
-                continue
-            period = p.get("period")
-            if isinstance(period, int) and period < 1:
-                continue
+        for p in enrich_3pt_plays(game):
             shots.append(
                 {
-                    "period": period,
+                    "period": p.get("period"),
                     "clock": p.get("clock") or "",
                     "side": p.get("team_side") or "opponent",
-                    "player": normalize_player_name(p.get("player")) or "Unknown",
-                    "made": res == "made",
+                    "player": p.get("player") or "Unknown",
+                    "made": p.get("shot_result") == "made",
+                    "assisted_by": p.get("assisted_by"),
+                    "second_chance": bool(p.get("second_chance")),
+                    "oak_score_before": p.get("oak_score_before"),
+                    "opp_score_before": p.get("opp_score_before"),
                 }
             )
         events_map[key] = shots
@@ -1175,6 +1172,29 @@ def export_web_dataset(
             return float(val) if val else None
         except ValueError:
             return None
+
+    def _compact_web_events(raw_events: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
+        for ev in raw_events:
+            item: dict[str, Any] = {
+                "period": ev["period"],
+                "clock": ev["clock"],
+                "side": ev["side"],
+                "player": ev["player"],
+                "made": ev["made"],
+            }
+            if ev.get("assisted_by") and ev["assisted_by"] != "Team":
+                item["assistedBy"] = ev["assisted_by"]
+            if ev.get("second_chance"):
+                item["secondChance"] = True
+            per = ev.get("period")
+            rem = clock_to_seconds_remaining(ev.get("clock"))
+            ob = ev.get("oak_score_before")
+            opb = ev.get("opp_score_before")
+            if isinstance(per, int) and per >= 2 and rem is not None and rem <= 300 and ob is not None and opb is not None and abs(ob - opb) <= 5:
+                item["clutch"] = True
+            out.append(item)
+        return out
 
     games: list[dict[str, Any]] = []
     for r in rows:
@@ -1208,7 +1228,7 @@ def export_web_dataset(
                 "maxConsecutive3pMissWindow": r.get("Max_Consecutive_3PMiss_Window") or None,
                 "pbpAvailable": r["PBP_Available"] == "True",
                 "boxscoreUrl": r["Boxscore_URL"] or None,
-                "threePtEvents": events_map.get(key, []),
+                "threePtEvents": _compact_web_events(events_map.get(key, [])),
             }
         )
 
@@ -1222,6 +1242,7 @@ def export_web_dataset(
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
     streak["nextGame"] = ncaa_streaks.get("oaklandNextGame")
     current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
+    deep_analytics = compute_deep_analytics(rows, events_map)
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "asOfDate": max((g["gameDate"] for g in games), default=""),
@@ -1231,6 +1252,7 @@ def export_web_dataset(
         "streak": streak,
         "ncaaStreaks": ncaa_streaks,
         "currentRoster": current_roster,
+        "deepAnalytics": deep_analytics,
         "games": games,
     }
 
