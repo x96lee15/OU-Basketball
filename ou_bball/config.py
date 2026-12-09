@@ -12,6 +12,7 @@ DEFAULT_REPORT_DIR = "reports"
 DEFAULT_WEB_DATA_JSON = "web/public/data/ou_3pt_data.json"
 DEFAULT_NCAA_STREAKS_CACHE = "build/ncaa_streaks.json"
 DEFAULT_ROSTER_CACHE = "build/current_roster.json"
+DEFAULT_HISTORICAL_ARCHIVE = "data/historical_games_2008_2025.json.gz"
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "

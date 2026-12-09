@@ -14,8 +14,10 @@ import logging
 import sys
 
 from ou_bball.analyzer import analyze_build_dir
+from ou_bball.archive import pack_historical_archive, unpack_historical_archive
 from ou_bball.config import (
     DEFAULT_BUILD_DIR,
+    DEFAULT_HISTORICAL_ARCHIVE,
     DEFAULT_NCAA_STREAKS_CACHE,
     DEFAULT_OUTPUT_CSV,
     DEFAULT_REPORT_DIR,
@@ -197,6 +199,36 @@ def build_parser() -> argparse.ArgumentParser:
         help="Only update build/current_roster.json without regenerating reports.",
     )
 
+    p_pack = subparsers.add_parser(
+        "pack-archive",
+        help="Create compact gzipped archive of completed historical seasons for CI/GitHub Actions.",
+    )
+    p_pack.add_argument(
+        "--archive",
+        default=DEFAULT_HISTORICAL_ARCHIVE,
+        help=f"Output archive path (default: {DEFAULT_HISTORICAL_ARCHIVE}).",
+    )
+    p_pack.add_argument(
+        "--before-season",
+        default="2026-27",
+        help="Include all completed seasons strictly before this season (default: 2026-27).",
+    )
+
+    p_unpack = subparsers.add_parser(
+        "unpack-archive",
+        help="Unpack historical seasons archive into build/ (never overwrites existing files unless --force).",
+    )
+    p_unpack.add_argument(
+        "--archive",
+        default=DEFAULT_HISTORICAL_ARCHIVE,
+        help=f"Input archive path (default: {DEFAULT_HISTORICAL_ARCHIVE}).",
+    )
+    p_unpack.add_argument(
+        "--force",
+        action="store_true",
+        help="Overwrite existing files in build/.",
+    )
+
     return parser
 
 
@@ -325,6 +357,22 @@ def main(argv: list[str] | None = None) -> int:
                 f"  HTML:     {generated.html_path}\n"
                 f"  Web JSON: {generated.web_json_path}"
             )
+
+    if args.command == "pack-archive":
+        path, count, size_bytes = pack_historical_archive(
+            build_dir=args.build_dir,
+            archive_path=args.archive,
+            before_season=args.before_season,
+        )
+        print(f"Packed {count} historical games (< {args.before_season}) -> {path} ({size_bytes / 1024:.1f} KB)")
+
+    if args.command == "unpack-archive":
+        written, skipped = unpack_historical_archive(
+            archive_path=args.archive,
+            build_dir=args.build_dir,
+            overwrite=args.force,
+        )
+        print(f"Unpacked {written} historical games into {args.build_dir}/ ({skipped} existing files kept).")
 
     return 0
 

@@ -561,6 +561,56 @@ class CurrentRosterTests(unittest.TestCase):
             rep = analyze_build_dir(build_dir=tmp, output_csv=out_csv)
             self.assertEqual(rep.regular_games_exported, 0)
 
+    def test_historical_archive_pack_and_unpack_roundtrip(self) -> None:
+        import json
+        from ou_bball.archive import pack_historical_archive, unpack_historical_archive
+
+        with tempfile.TemporaryDirectory() as tmp:
+            src_build = os.path.join(tmp, "src_build")
+            os.makedirs(os.path.join(src_build, "2024-25"))
+            os.makedirs(os.path.join(src_build, "2026-27"))
+            sample_old = {
+                "schema_version": 2,
+                "season": "2024-25",
+                "game_date": "2025-02-21",
+                "game_id": "12052",
+                "opponent_raw": "Purdue Fort Wayne",
+                "location": "Away",
+                "is_exhibition": False,
+                "pbp_available": True,
+                "plays": [
+                    {"period": 1, "clock": "19:30", "team_side": "oakland", "shot_type": "2pt", "shot_result": "missed", "player": "A"},
+                    {"period": 1, "clock": "19:08", "team_side": "oakland", "shot_type": "3pt", "shot_result": "made", "player": "DQ Cole"},
+                ],
+            }
+            sample_cur = dict(sample_old, season="2026-27", game_date="2026-11-27", game_id="13525")
+            with open(os.path.join(src_build, "2024-25", "game1.json"), "w", encoding="utf-8") as f:
+                json.dump(sample_old, f)
+            with open(os.path.join(src_build, "2026-27", "game2.json"), "w", encoding="utf-8") as f:
+                json.dump(sample_cur, f)
+
+            archive_path = os.path.join(tmp, "hist.json.gz")
+            _, packed, size_bytes = pack_historical_archive(src_build, archive_path, before_season="2026-27")
+            self.assertEqual(packed, 1)
+            self.assertGreater(size_bytes, 0)
+
+            dst_build = os.path.join(tmp, "dst_build")
+            written, skipped = unpack_historical_archive(archive_path, dst_build)
+            self.assertEqual(written, 1)
+            self.assertEqual(skipped, 0)
+
+            with open(os.path.join(dst_build, "2024-25", "game1.json"), encoding="utf-8") as f:
+                unpacked = json.load(f)
+            # Only 3pt plays kept, pbp_available explicitly preserved
+            self.assertTrue(unpacked["pbp_available"])
+            self.assertEqual(len(unpacked["plays"]), 1)
+            self.assertEqual(unpacked["plays"][0]["player"], "DQ Cole")
+
+            # Re-unpacking without overwrite keeps existing files untouched
+            written2, skipped2 = unpack_historical_archive(archive_path, dst_build)
+            self.assertEqual(written2, 0)
+            self.assertEqual(skipped2, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,145 @@
+name: Update GrizzThree Website
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Current Oakland season to scrape from goldengrizzlies.com"
+        required: false
+        default: "2026-27"
+        type: string
+      force_rescrape:
+        description: "Re-fetch all box scores for the selected season"
+        required: false
+        default: false
+        type: boolean
+      commit_csv_to_main:
+        description: "Commit updated oakland_complete_3pt_stats.csv back to main if Oakland played new games"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-grizzthree
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Unpack historical 2008-2025 game archive
+        run: python main.py unpack-archive
+
+      - name: Scrape current season, sync NCAA Top 10 streaks & roster, and generate data
+        env:
+          SEASON: ${{ inputs.season || '2026-27' }}
+          FORCE_RESCRAPE: ${{ inputs.force_rescrape }}
+        run: |
+          ARGS=(main.py run --seasons "$SEASON")
+          if [ "$FORCE_RESCRAPE" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          python "${ARGS[@]}"
+
+      - name: Write run summary
+        run: |
+          python - <<'PY'
+          import json, os
+
+          with open("web/public/data/ou_3pt_data.json", encoding="utf-8") as f:
+              data = json.load(f)
+
+          streak = data.get("streak") or {}
+          ncaa = data.get("ncaaStreaks") or {}
+          lines = [
+              "## GrizzThree Update Summary",
+              f"- **Live URL:** https://x96lee15.github.io/grizzthree/",
+              f"- **Total Games:** {data.get('totalGames')} (through `{data.get('asOfDate')}`)",
+              f"- **Oakland 3PT Streak:** **{streak.get('count', 0):,}** ({streak.get('ncaaRankNote', '')})",
+          ]
+          if streak.get("latestGameOpponent"):
+              prep = "at" if streak.get("latestGameLocation") == "Away" else "vs."
+              lines.append(
+                  f"- **Latest Oakland Game:** `{streak.get('asOfDate')}` {prep} {streak.get('latestGameOpponent')} "
+                  f"(`{streak.get('latestGame3pm')}-{streak.get('latestGame3pa')}` 3PT)"
+              )
+          ng = streak.get("nextGame")
+          if ng and ng.get("opponent"):
+              prep = "at" if ng.get("location") == "Away" else "vs."
+              tip = f" ({ng['tipoffEt']})" if ng.get("tipoffEt") else ""
+              lines.append(f"- **Next Oakland Game:** `{ng.get('date')}`{tip} {prep} {ng.get('opponent')}")
+
+          top10 = ncaa.get("top10") or []
+          if top10:
+              lines.extend(["", "### NCAA Division I Top 10 Active 3-Point Streaks", "| Rk | School | Streak | Latest Game |", "| ---: | :--- | ---: | :--- |"])
+              for t in top10:
+                  lg = t.get("latestGame") or {}
+                  lg_txt = (
+                      f"`{lg.get('date')}` vs {lg.get('opponent')} ({lg.get('threePm')}-{lg.get('threePa', '?')})"
+                      if lg.get("threePm") is not None
+                      else f"Through `{t.get('asOfDate')}`"
+                  )
+                  school = f"**{t['school']}**" if t.get("isOakland") else t["school"]
+                  lines.append(f"| {t['rank']} | {school} | **{t['count']:,}** | {lg_txt} |")
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_path:
+              with open(summary_path, "a", encoding="utf-8") as sf:
+                  sf.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Install web dependencies and build
+        run: |
+          npm --prefix web ci
+          npm --prefix web run build
+
+      - name: Deploy web/dist to gh-pages branch
+        run: |
+          TEMP_DIR="$(mktemp -d)"
+          cp -r web/dist/. "$TEMP_DIR/"
+          touch "$TEMP_DIR/.nojekyll"
+          cp "$TEMP_DIR/index.html" "$TEMP_DIR/404.html"
+
+          cd "$TEMP_DIR"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Deploy GrizzThree ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/gh-pages
+          rm -rf "$TEMP_DIR"
+
+      - name: Commit updated CSV to main (if changed)
+        if: ${{ inputs.commit_csv_to_main }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add oakland_complete_3pt_stats.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "Update OU 3PT stats ($(date -u +'%Y-%m-%d'))"
+            git push
+          else
+            echo "No changes to oakland_complete_3pt_stats.csv."
+          fi
