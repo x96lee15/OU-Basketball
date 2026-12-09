@@ -8,7 +8,9 @@ import {
   formatRosterMeta,
   formatScore,
 } from '../analytics';
+import { getLogoEraForSeason } from '../logos';
 import type { CurrentRosterPayload, GameRecord } from '../types';
+import { SeasonLogoMark } from './SeasonLogoMark';
 
 type SortKey =
   | 'gameDate'
@@ -171,6 +173,19 @@ export function GameLogTable({
             ))}
           </select>
 
+          {seasonFilter !== 'All' && (() => {
+            const era = getLogoEraForSeason(seasonFilter);
+            return (
+              <span className="season-era-chip" title={`${era.name} (${era.yearsLabel})`}>
+                <SeasonLogoMark era={era} size={20} />
+                <span>{era.name}</span>
+                <span className="mono" style={{ opacity: 0.78, fontSize: 11 }}>
+                  ({era.yearsLabel})
+                </span>
+              </span>
+            );
+          })()}
+
           <div className="filter-pills" role="group" aria-label="Filter by location">
             {(['All', 'Home', 'Away', 'Neutral'] as const).map((loc) => (
               <button
@@ -266,8 +281,11 @@ export function GameLogTable({
                 onClick={() => onSelectGame(g)}
               >
                 <td className="mono">{g.gameDate}</td>
-                <td className="mono" style={{ color: 'var(--ink-secondary)' }}>
-                  {g.season}
+                <td className="mono" style={{ color: 'var(--ink-secondary)', whiteSpace: 'nowrap' }}>
+                  <span className="season-with-logo">
+                    <SeasonLogoMark season={g.season} size={18} />
+                    <span>{g.season}</span>
+                  </span>
                 </td>
                 <td>
                   <span className="loc-tag">{g.location}</span>

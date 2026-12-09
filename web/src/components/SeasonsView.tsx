@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { computeHeadlineStats, computeSeasonSummaries, formatElapsed, formatScore } from '../analytics';
+import { getLogoEraForSeason, OAKLAND_LOGO_ERAS } from '../logos';
 import type { GameRecord, TeamSeasonRecord, TeamSeasonsPayload } from '../types';
+import { SeasonLogoMark } from './SeasonLogoMark';
 
 type MetricKey = 'avg3pm' | 'pct3p' | 'avg3pa' | 'threePtAttemptRate' | 'medianFirst3Sec';
 
@@ -468,58 +470,58 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
                   }}
                 >
                   <td style={{ whiteSpace: 'nowrap' }}>
-                    <span className="mono" style={{ fontWeight: 700 }}>
-                      {s.season}
+                    <span className="season-with-logo">
+                      <SeasonLogoMark season={s.season} size={22} />
+                      <span className="mono" style={{ fontWeight: 700, lineHeight: 1 }}>
+                        {s.season}
+                      </span>
+                      {s.isLiveSeason && (
+                        <span
+                          style={{
+                            fontSize: 10,
+                            fontWeight: 700,
+                            lineHeight: 1.2,
+                            padding: '2px 6px',
+                            borderRadius: 4,
+                            background: 'var(--accent-green-soft)',
+                            color: 'var(--accent-green)',
+                          }}
+                        >
+                          LIVE
+                        </span>
+                      )}
+                      {!s.hasGameLog && (
+                        <span
+                          title="Official team season totals only (no online game-by-game box scores)"
+                          style={{
+                            fontSize: 10,
+                            fontWeight: 600,
+                            lineHeight: 1.2,
+                            padding: '2px 6px',
+                            borderRadius: 4,
+                            background: 'var(--bg-subtle)',
+                            color: 'var(--ink-muted)',
+                          }}
+                        >
+                          Totals
+                        </span>
+                      )}
+                      {s.postseason && (
+                        <span
+                          style={{
+                            fontSize: 10,
+                            fontWeight: 700,
+                            lineHeight: 1.2,
+                            padding: '2px 6px',
+                            borderRadius: 4,
+                            background: s.postseason.startsWith('NCAA') ? 'var(--accent-gold-soft)' : 'var(--bg-subtle)',
+                            color: s.postseason.startsWith('NCAA') ? 'var(--accent-gold)' : 'var(--ink-secondary)',
+                          }}
+                        >
+                          {s.postseason}
+                        </span>
+                      )}
                     </span>
-                    {s.isLiveSeason && (
-                      <span
-                        style={{
-                          marginLeft: 6,
-                          fontSize: 10,
-                          fontWeight: 700,
-                          padding: '1px 5px',
-                          borderRadius: 4,
-                          background: 'var(--accent-green-soft)',
-                          color: 'var(--accent-green)',
-                          verticalAlign: 'middle',
-                        }}
-                      >
-                        LIVE
-                      </span>
-                    )}
-                    {!s.hasGameLog && (
-                      <span
-                        title="Official team season totals only (no online game-by-game box scores)"
-                        style={{
-                          marginLeft: 6,
-                          fontSize: 10,
-                          fontWeight: 600,
-                          padding: '1px 5px',
-                          borderRadius: 4,
-                          background: 'var(--bg-subtle)',
-                          color: 'var(--ink-muted)',
-                          verticalAlign: 'middle',
-                        }}
-                      >
-                        Totals
-                      </span>
-                    )}
-                    {s.postseason && (
-                      <span
-                        style={{
-                          marginLeft: 6,
-                          fontSize: 10,
-                          fontWeight: 700,
-                          padding: '1px 5px',
-                          borderRadius: 4,
-                          background: s.postseason.startsWith('NCAA') ? 'var(--accent-gold-soft)' : 'var(--bg-subtle)',
-                          color: s.postseason.startsWith('NCAA') ? 'var(--accent-gold)' : 'var(--ink-secondary)',
-                          verticalAlign: 'middle',
-                        }}
-                      >
-                        {s.postseason}
-                      </span>
-                    )}
                   </td>
                   <td>
                     <span className="loc-tag">{s.conference || '—'}</span>
@@ -596,8 +598,13 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
               <tbody>
                 {d2Milestones.map((m) => (
                   <tr key={m.season}>
-                    <td className="mono" style={{ fontWeight: 700 }}>
-                      {m.season}
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      <span className="season-with-logo">
+                        <SeasonLogoMark season={m.season} size={22} />
+                        <span className="mono" style={{ fontWeight: 700 }}>
+                          {m.season}
+                        </span>
+                      </span>
                     </td>
                     <td>
                       <span className="loc-tag">{m.era}</span>
@@ -670,6 +677,35 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <section className="panel">
+        <div className="panel-header">
+          <div>
+            <h2 className="panel-title">Oakland Athletics Logo Evolution (1967–Present)</h2>
+            <p className="panel-desc">
+              How Oakland&apos;s primary basketball identity evolved from the D-II Pioneers through three Golden Grizzlies eras.
+            </p>
+          </div>
+        </div>
+        <div className="panel-body">
+          <div className="logo-evolution-grid">
+            {OAKLAND_LOGO_ERAS.map((era) => {
+              const isActive = hoveredSeason !== null && getLogoEraForSeason(hoveredSeason).id === era.id;
+              return (
+                <div key={era.id} className={`logo-era-card ${isActive ? 'active' : ''}`}>
+                  <span className="logo-era-years">{era.yearsLabel}</span>
+                  <div className="logo-era-media">
+                    <SeasonLogoMark era={era} size={era.imageUrl ? 68 : 54} />
+                  </div>
+                  <div className="logo-era-name">{era.name}</div>
+                  <div className="logo-era-seasons">{era.seasonsLabel}</div>
+                  <p className="logo-era-desc">{era.description}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
     </div>
