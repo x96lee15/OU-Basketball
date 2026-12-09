@@ -24,9 +24,117 @@ import { TimingHistogramView } from './components/TimingHistogramView';
 import type { DatasetPayload, GameRecord } from './types';
 
 type TabKey = 'games' | 'timing' | 'analytics' | 'streaks' | 'ncaa' | 'players' | 'seasons';
+type AnalyticsSubTab = 'clutch' | 'formula' | 'opponents';
+type PlayersSubTab = 'first3' | 'career' | 'explosions';
+type NcaaSubTab = 'top10' | 'all';
+
+interface RouteState {
+  tab: TabKey;
+  analyticsSub: AnalyticsSubTab;
+  playersSub: PlayersSubTab;
+  ncaaSub: NcaaSubTab;
+}
+
+function routeToPath(r: RouteState): string {
+  switch (r.tab) {
+    case 'games':
+      return '/';
+    case 'timing':
+      return '/timing';
+    case 'analytics':
+      if (r.analyticsSub === 'formula') return '/analytics/winning-formula';
+      if (r.analyticsSub === 'opponents') return '/analytics/opponents';
+      return '/analytics/clutch';
+    case 'streaks':
+      return '/streaks';
+    case 'ncaa':
+      return r.ncaaSub === 'all' ? '/ncaa-top-10/all' : '/ncaa-top-10';
+    case 'players':
+      if (r.playersSub === 'career') return '/players/career';
+      if (r.playersSub === 'explosions') return '/players/explosions';
+      return '/players/first-3';
+    case 'seasons':
+      return '/seasons';
+  }
+}
+
+function routeToTitle(r: RouteState): string {
+  switch (r.tab) {
+    case 'games':
+      return "GrizzThree — Oakland University Men's Basketball 3-Point Tracker";
+    case 'timing':
+      return 'Timing & Histogram — GrizzThree';
+    case 'analytics':
+      if (r.analyticsSub === 'formula') return 'Winning Formula & Splits — Analytics — GrizzThree';
+      if (r.analyticsSub === 'opponents') return 'Opponents & Rivals — Analytics — GrizzThree';
+      return 'Clutch, Duos & Droughts — Analytics — GrizzThree';
+    case 'streaks':
+      return 'In-Game Streaks — GrizzThree';
+    case 'ncaa':
+      return 'NCAA Top 10 — GrizzThree';
+    case 'players':
+      if (r.playersSub === 'career') return 'Career 3PT Leaders — Players — GrizzThree';
+      if (r.playersSub === 'explosions') return '7+ 3PM Single-Game Explosions — Players — GrizzThree';
+      return 'First 3-Pointer Leaders — Players — GrizzThree';
+    case 'seasons':
+      return 'Seasons & Trends — GrizzThree';
+  }
+}
+
+function parseRouteFromPath(pathname: string): RouteState {
+  const cleaned = pathname
+    .replace(/^\/grizzthree(?=\/|$)/i, '')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+
+  const base: RouteState = {
+    tab: 'games',
+    analyticsSub: 'clutch',
+    playersSub: 'first3',
+    ncaaSub: 'top10',
+  };
+
+  if (cleaned === '/timing') return { ...base, tab: 'timing' };
+  if (cleaned === '/streaks') return { ...base, tab: 'streaks' };
+  if (cleaned === '/seasons') return { ...base, tab: 'seasons' };
+
+  if (cleaned === '/analytics' || cleaned === '/analytics/clutch') {
+    return { ...base, tab: 'analytics', analyticsSub: 'clutch' };
+  }
+  if (cleaned === '/analytics/winning-formula' || cleaned === '/analytics/formula') {
+    return { ...base, tab: 'analytics', analyticsSub: 'formula' };
+  }
+  if (cleaned === '/analytics/opponents') {
+    return { ...base, tab: 'analytics', analyticsSub: 'opponents' };
+  }
+
+  if (cleaned === '/ncaa-top-10' || cleaned === '/ncaa') {
+    return { ...base, tab: 'ncaa', ncaaSub: 'top10' };
+  }
+  if (cleaned === '/ncaa-top-10/all' || cleaned === '/ncaa/all') {
+    return { ...base, tab: 'ncaa', ncaaSub: 'all' };
+  }
+
+  if (cleaned === '/players' || cleaned === '/players/first-3') {
+    return { ...base, tab: 'players', playersSub: 'first3' };
+  }
+  if (cleaned === '/players/career') {
+    return { ...base, tab: 'players', playersSub: 'career' };
+  }
+  if (cleaned === '/players/explosions') {
+    return { ...base, tab: 'players', playersSub: 'explosions' };
+  }
+
+  return base;
+}
 
 export default function App() {
-  const [tab, setTab] = useState<TabKey>('games');
+  const [route, setRoute] = useState<RouteState>(() =>
+    typeof window !== 'undefined'
+      ? parseRouteFromPath(window.location.pathname)
+      : { tab: 'games', analyticsSub: 'clutch', playersSub: 'first3', ncaaSub: 'top10' },
+  );
+  const tab = route.tab;
   const [payload, setPayload] = useState<DatasetPayload | null>(null);
   const [dataMode, setDataMode] = useState<'api' | 'static'>('static');
   const [loading, setLoading] = useState(true);
@@ -90,16 +198,52 @@ export default function App() {
     }
   };
 
+  const navigateRoute = (patch: Partial<RouteState>) => {
+    setRoute((prev) => {
+      const next = { ...prev, ...patch };
+      if (typeof window !== 'undefined') {
+        const targetPath = routeToPath(next);
+        if (window.location.pathname !== targetPath) {
+          window.history.pushState(next, '', targetPath);
+        }
+      }
+      return next;
+    });
+  };
+
+  const navigateTab = (nextTab: TabKey) => {
+    navigateRoute({ tab: nextTab });
+  };
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(parseRouteFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.title = routeToTitle(route);
+  }, [route]);
+
   const handleJumpToSeason = (season: string) => {
     setSeasonFilter(season);
-    setTab('games');
+    navigateTab('games');
   };
 
   return (
     <div className="app-shell">
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="brand">
+          <a
+            href="/"
+            className="brand"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTab('games');
+            }}
+          >
             <div className="brand-mark" aria-hidden="true">
               OU3
             </div>
@@ -107,55 +251,55 @@ export default function App() {
               <span className="brand-name">GrizzThree</span>
               <span className="brand-sub">Oakland University Men&apos;s Basketball · 3PT Archive</span>
             </div>
-          </div>
+          </a>
 
           <nav className="nav-tabs" aria-label="Primary navigation">
             <button
               type="button"
               className={`nav-tab ${tab === 'games' ? 'active' : ''}`}
-              onClick={() => setTab('games')}
+              onClick={() => navigateTab('games')}
             >
               <Table2 size={14} /> Game Log
             </button>
             <button
               type="button"
               className={`nav-tab ${tab === 'timing' ? 'active' : ''}`}
-              onClick={() => setTab('timing')}
+              onClick={() => navigateTab('timing')}
             >
               <BarChart3 size={14} /> Timing
             </button>
             <button
               type="button"
               className={`nav-tab ${tab === 'analytics' ? 'active' : ''}`}
-              onClick={() => setTab('analytics')}
+              onClick={() => navigateTab('analytics')}
             >
               <Activity size={14} /> Analytics
             </button>
             <button
               type="button"
               className={`nav-tab ${tab === 'streaks' ? 'active' : ''}`}
-              onClick={() => setTab('streaks')}
+              onClick={() => navigateTab('streaks')}
             >
               <Flame size={14} /> In-Game Streaks
             </button>
             <button
               type="button"
               className={`nav-tab ${tab === 'ncaa' ? 'active' : ''}`}
-              onClick={() => setTab('ncaa')}
+              onClick={() => navigateTab('ncaa')}
             >
               <Trophy size={14} /> NCAA Top 10
             </button>
             <button
               type="button"
               className={`nav-tab ${tab === 'players' ? 'active' : ''}`}
-              onClick={() => setTab('players')}
+              onClick={() => navigateTab('players')}
             >
               <Users size={14} /> Players
             </button>
             <button
               type="button"
               className={`nav-tab ${tab === 'seasons' ? 'active' : ''}`}
-              onClick={() => setTab('seasons')}
+              onClick={() => navigateTab('seasons')}
             >
               <TrendingUp size={14} /> Seasons &amp; Trends
             </button>
@@ -243,7 +387,7 @@ export default function App() {
                     {' · '}
                     <button
                       type="button"
-                      onClick={() => setTab('ncaa')}
+                      onClick={() => navigateTab('ncaa')}
                       style={{
                         border: 'none',
                         background: 'transparent',
@@ -375,7 +519,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="summary-cell" style={{ cursor: 'pointer' }} onClick={() => setTab('timing')}>
+            <div className="summary-cell" style={{ cursor: 'pointer' }} onClick={() => navigateTab('timing')}>
               <div className="summary-label">Median Time to 1st 3PT</div>
               <div className="summary-value">
                 <span className="mono">{formatElapsed(stats.medianSec)}</span>
@@ -438,6 +582,8 @@ export default function App() {
               <DeepAnalyticsView
                 analytics={payload.deepAnalytics}
                 games={payload.games}
+                subView={route.analyticsSub}
+                onSubViewChange={(analyticsSub) => navigateRoute({ tab: 'analytics', analyticsSub })}
                 onSelectGame={(g) => {
                   setSelectedPlayer(null);
                   setSelectedGame(g);
@@ -466,6 +612,8 @@ export default function App() {
             {tab === 'ncaa' && (
               <NcaaStreaksView
                 data={payload.ncaaStreaks}
+                showBubble={route.ncaaSub === 'all'}
+                onShowBubbleChange={(showAll) => navigateRoute({ tab: 'ncaa', ncaaSub: showAll ? 'all' : 'top10' })}
                 onSelectOaklandLatest={() => {
                   if (!payload.streak) return;
                   const latest = payload.games.find(
@@ -484,6 +632,8 @@ export default function App() {
                 games={payload.games}
                 currentRoster={payload.currentRoster}
                 deepAnalytics={payload.deepAnalytics}
+                mode={route.playersSub}
+                onModeChange={(playersSub) => navigateRoute({ tab: 'players', playersSub })}
                 onSelectPlayer={(p) => {
                   setSelectedGame(null);
                   setSelectedPlayer(p);

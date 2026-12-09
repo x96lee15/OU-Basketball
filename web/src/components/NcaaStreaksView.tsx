@@ -4,6 +4,8 @@ import type { NcaaStreaksPayload, NcaaTrackedTeam } from '../types';
 
 interface NcaaStreaksViewProps {
   data: NcaaStreaksPayload | undefined;
+  showBubble?: boolean;
+  onShowBubbleChange?: (show: boolean) => void;
   onSelectOaklandLatest?: () => void;
 }
 
@@ -13,8 +15,18 @@ function formatLocationPrefix(location: string): string {
   return 'vs.';
 }
 
-export function NcaaStreaksView({ data, onSelectOaklandLatest }: NcaaStreaksViewProps) {
-  const [showBubble, setShowBubble] = useState(false);
+export function NcaaStreaksView({
+  data,
+  showBubble: controlledShowBubble,
+  onShowBubbleChange,
+  onSelectOaklandLatest,
+}: NcaaStreaksViewProps) {
+  const [internalShowBubble, setInternalShowBubble] = useState(false);
+  const showBubble = controlledShowBubble ?? internalShowBubble;
+  const setShowBubble = (v: boolean) => {
+    setInternalShowBubble(v);
+    onShowBubbleChange?.(v);
+  };
 
   if (!data || data.top10.length === 0) {
     return (

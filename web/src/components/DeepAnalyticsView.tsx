@@ -5,6 +5,8 @@ import type { DeepAnalyticsPayload, GameRecord, OpponentSplit, WinRateBucket } f
 interface DeepAnalyticsViewProps {
   analytics: DeepAnalyticsPayload | undefined;
   games: GameRecord[];
+  subView?: SubView;
+  onSubViewChange?: (view: SubView) => void;
   onSelectGame: (game: GameRecord) => void;
   onSelectPlayer: (player: string) => void;
 }
@@ -85,10 +87,17 @@ function WinRateTable({
 export function DeepAnalyticsView({
   analytics,
   games,
+  subView: controlledSubView,
+  onSubViewChange,
   onSelectGame,
   onSelectPlayer,
 }: DeepAnalyticsViewProps) {
-  const [subView, setSubView] = useState<SubView>('clutch');
+  const [internalSubView, setInternalSubView] = useState<SubView>('clutch');
+  const subView = controlledSubView ?? internalSubView;
+  const setSubView = (v: SubView) => {
+    setInternalSubView(v);
+    onSubViewChange?.(v);
+  };
   const [oppSearch, setOppSearch] = useState('');
   const [oppSort, setOppSort] = useState<OppSortKey>('games');
   const [oppDir, setOppDir] = useState<'asc' | 'desc'>('desc');

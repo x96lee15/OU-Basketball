@@ -23,6 +23,8 @@ interface PlayersViewProps {
   games: GameRecord[];
   currentRoster?: CurrentRosterPayload;
   deepAnalytics?: DeepAnalyticsPayload;
+  mode?: PlayerTabMode;
+  onModeChange?: (mode: PlayerTabMode) => void;
   onSelectPlayer: (player: string) => void;
   onSelectGame?: (game: GameRecord) => void;
 }
@@ -31,6 +33,8 @@ export function PlayersView({
   games,
   currentRoster,
   deepAnalytics,
+  mode: controlledMode,
+  onModeChange,
   onSelectPlayer,
   onSelectGame,
 }: PlayersViewProps) {
@@ -38,7 +42,12 @@ export function PlayersView({
   const rosterLookup = useMemo(() => buildRosterLookup(currentRoster), [currentRoster]);
   const rosterSeason = currentRoster?.season ?? '2026-27';
 
-  const [mode, setMode] = useState<PlayerTabMode>('first3');
+  const [internalMode, setInternalMode] = useState<PlayerTabMode>('first3');
+  const mode = controlledMode ?? internalMode;
+  const setMode = (m: PlayerTabMode) => {
+    setInternalMode(m);
+    onModeChange?.(m);
+  };
   const [search, setSearch] = useState('');
   const [minCount, setMinCount] = useState(1);
   const [onlyCurrentRoster, setOnlyCurrentRoster] = useState(false);
