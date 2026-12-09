@@ -295,6 +295,7 @@ def _pct3(m: int, a: int) -> float:
 def compute_deep_analytics(
     rows: list[dict[str, str]],
     enriched_events_map: dict[tuple[str, str, str], list[dict[str, Any]]],
+    boxscore_players_map: Optional[dict[tuple[str, str, str], list[dict[str, Any]]]] = None,
 ) -> dict[str, Any]:
     """Compute comprehensive team, clutch, shot-creation, drought, player, and opponent 3PT analytics."""
     # --- 1. Winning Formula (game-level from CSV rows) ---
@@ -486,12 +487,66 @@ def compute_deep_analytics(
     for r in rows:
         key = (r["Season"], r["Game_Date"], r["Game_ID"])
         shots = enriched_events_map.get(key) or []
-        if not shots:
-            continue
-
         oak_sc_final = _to_int(r.get("Oakland_Score"))
         opp_sc_final = _to_int(r.get("Opponent_Score"))
         score_str = _fmt_score_high_first(oak_sc_final, opp_sc_final)
+
+        if not shots:
+            # Box-score-only game (e.g., 2004-05..2007-08 ESPN backfill): include individual player 3PT totals
+            box_players = (boxscore_players_map or {}).get(key) or []
+            for bp in box_players:
+                pname = normalize_player_name(bp.get("player")) or ""
+                pm = bp.get("made")
+                pa = bp.get("attempts")
+                if not pname or pname == "Team" or pm is None or pa is None:
+                    continue
+                pc = player_career.setdefault(
+                    pname,
+                    {
+                        "player": pname,
+                        "games": 0,
+                        "m": 0,
+                        "a": 0,
+                        "assistedM": 0,
+                        "clutchM": 0,
+                        "games5Plus": 0,
+                        "games7Plus": 0,
+                        "bestM": 0,
+                        "bestA": 0,
+                        "bestDate": "",
+                        "bestOpp": "",
+                        "seasons": set(),
+                    },
+                )
+                pc["games"] += 1
+                pc["m"] += int(pm)
+                pc["a"] += int(pa)
+                pc["seasons"].add(r["Season"])
+                if pm >= 5:
+                    pc["games5Plus"] += 1
+                if pm >= 7:
+                    pc["games7Plus"] += 1
+                    single_game_explosions.append(
+                        {
+                            "player": pname,
+                            "made": int(pm),
+                            "attempts": int(pa),
+                            "pct3p": _pct3(int(pm), int(pa)),
+                            "gameDate": r["Game_Date"],
+                            "gameId": r["Game_ID"],
+                            "season": r["Season"],
+                            "opponent": r["Opponent"],
+                            "result": r.get("Result"),
+                            "score": score_str,
+                        }
+                    )
+                if pm > pc["bestM"] or (pm == pc["bestM"] and pa < pc["bestA"]):
+                    pc["bestM"] = int(pm)
+                    pc["bestA"] = int(pa)
+                    pc["bestDate"] = r["Game_Date"]
+                    pc["bestOpp"] = r["Opponent"]
+            continue
+
         oak_m_tot = _to_int(r.get("Oakland_3PM"))
         oak_a_tot = _to_int(r.get("Oakland_3PA"))
 

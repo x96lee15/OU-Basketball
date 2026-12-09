@@ -328,8 +328,11 @@ export default function App() {
             <h1>Oakland University Men&apos;s Basketball 3-Point Statistics</h1>
             <p className="page-subtitle">
               Play-by-play and box score 3-point archive across{' '}
-              <span className="mono">{payload?.seasons.length ?? 19}</span> seasons (2008–09 through 2026–27) ·
-              Exhibition games excluded · Normalized player &amp; opponent names.
+              <span className="mono">{payload?.seasons.length ?? 23}</span> seasons (
+              {payload?.seasons.length
+                ? `${payload.seasons[payload.seasons.length - 1]} through ${payload.seasons[0]}`
+                : '2004-05 through 2026-27'}
+              ) · Exhibition games excluded · Normalized player &amp; opponent names.
             </p>
           </div>
 

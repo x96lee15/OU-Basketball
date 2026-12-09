@@ -173,7 +173,7 @@ export function DeepAnalyticsView({
           <div>
             <h2 className="panel-title" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <Activity size={16} style={{ color: 'var(--accent-gold)' }} />
-              Deep Play-by-Play 3-Point Analytics (2008–09 through 2026–27)
+              Deep 3-Point Analytics (Full Archive)
             </h2>
             <p className="panel-desc">
               Derived from <span className="mono">{shotContext.total3pa.toLocaleString()}</span> Oakland 3-point attempts across all play-by-play games

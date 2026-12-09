@@ -661,6 +661,51 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(deep["passerCombos"]["topDuos"][0]["passer"], "Kay Felder")
         self.assertEqual(deep["passerCombos"]["topDuos"][0]["shooter"], "Max Hooper")
 
+    def test_espn_backfill_summary_parser_pbp_and_boxscore(self) -> None:
+        from ou_bball.espn_backfill import parse_espn_game_summary
+
+        comp = {
+            "neutralSite": False,
+            "competitors": [
+                {"id": "2473", "homeAway": "away", "score": {"value": 71}, "winner": False, "team": {"location": "Oakland", "abbreviation": "OAK"}},
+                {"id": "127", "homeAway": "home", "score": {"value": 75}, "winner": True, "curatedRank": {"current": 10}, "team": {"location": "Michigan State", "abbreviation": "MSU"}},
+            ],
+        }
+        summary = {
+            "boxscore": {
+                "teams": [
+                    {"team": {"id": "2473"}, "statistics": [{"name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted", "displayValue": "7-22"}]},
+                    {"team": {"id": "127"}, "statistics": [{"name": "threePointFieldGoalsMade-threePointFieldGoalsAttempted", "displayValue": "5-14"}]},
+                ],
+                "players": [
+                    {
+                        "team": {"id": "2473"},
+                        "statistics": [
+                            {
+                                "names": ["MIN", "PTS", "FG", "3PT"],
+                                "athletes": [
+                                    {"athlete": {"displayName": "Brandon Cassise"}, "stats": ["38", "20", "7-21", "5-17"]},
+                                    {"athlete": {"displayName": "Erik Kangas"}, "stats": ["30", "11", "4-10", "2-5"]},
+                                ],
+                            }
+                        ],
+                    }
+                ],
+            },
+            "plays": [],
+        }
+        rec = parse_espn_game_summary("2007-08", "273280127", "2007-11-24T22:00Z", comp, summary)
+        self.assertIsNotNone(rec)
+        assert rec is not None
+        self.assertEqual(rec["game_date"], "2007-11-24")
+        self.assertEqual(rec["opponent"], "Michigan State")
+        self.assertEqual(rec["opponent_rank"], 10)
+        self.assertEqual(rec["boxscore_3pt"]["oakland_3pm"], 7)
+        self.assertEqual(rec["boxscore_3pt"]["opponent_3pm"], 5)
+        self.assertFalse(rec["pbp_available"])
+        self.assertEqual(len(rec["boxscore_player_3pt"]), 2)
+        self.assertEqual(rec["boxscore_player_3pt"][0]["player"], "Brandon Cassise")
+
 
 if __name__ == "__main__":
     unittest.main()

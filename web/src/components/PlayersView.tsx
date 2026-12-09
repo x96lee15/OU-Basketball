@@ -194,7 +194,7 @@ export function PlayersView({
               {mode === 'first3'
                 ? 'First 3-Pointer Player Leaderboard'
                 : mode === 'career'
-                ? 'Career 3-Point Shooting Leaders (2008–09 through 2026–27)'
+                ? 'Career 3-Point Shooting Leaders (Full Archive)'
                 : 'Single-Game 3-Point Explosions (7+ Made 3s)'}
             </h2>
             <p className="panel-desc">

@@ -346,6 +346,7 @@ def compute_report_data(
     )[:10]
 
     events_map = _load_3pt_events_by_game(build_dir)
+    boxscore_players_map = _load_boxscore_players_by_game(build_dir)
     player_make_streaks, player_miss_streaks = _compute_player_game_streaks(rows, events_map)
 
     streak = compute_three_point_streak(rows)
@@ -1151,6 +1152,32 @@ def _load_3pt_events_by_game(build_dir: str) -> dict[tuple[str, str, str], list[
     return events_map
 
 
+def _load_boxscore_players_by_game(build_dir: str) -> dict[tuple[str, str, str], list[dict[str, Any]]]:
+    """Load per-game Oakland player 3PT boxscore stats (used for box-score-only historical games)."""
+    out: dict[tuple[str, str, str], list[dict[str, Any]]] = {}
+    if not build_dir or not os.path.isdir(build_dir):
+        return out
+
+    for filepath in glob.glob(os.path.join(build_dir, "**", "*.json"), recursive=True):
+        try:
+            with open(filepath, "r", encoding="utf-8") as f:
+                game = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(game, dict):
+            continue
+        bp = game.get("boxscore_player_3pt")
+        if not isinstance(bp, list) or not bp:
+            continue
+        key = (
+            str(game.get("season", "")),
+            str(game.get("game_date", "")),
+            str(game.get("game_id", "")),
+        )
+        out[key] = bp
+    return out
+
+
 def export_web_dataset(
     csv_path: str = DEFAULT_OUTPUT_CSV,
     build_dir: str = DEFAULT_BUILD_DIR,
@@ -1163,6 +1190,7 @@ def export_web_dataset(
         rows = list(csv.DictReader(f))
 
     events_map = _load_3pt_events_by_game(build_dir)
+    boxscore_players_map = _load_boxscore_players_by_game(build_dir)
 
     def _to_int(val: str) -> Optional[int]:
         return int(val) if val and val.lstrip("-").isdigit() else None
@@ -1229,6 +1257,7 @@ def export_web_dataset(
                 "pbpAvailable": r["PBP_Available"] == "True",
                 "boxscoreUrl": r["Boxscore_URL"] or None,
                 "threePtEvents": _compact_web_events(events_map.get(key, [])),
+                "boxscorePlayer3pt": [] if events_map.get(key) else boxscore_players_map.get(key, []),
             }
         )
 
@@ -1242,7 +1271,7 @@ def export_web_dataset(
     streak["ncaaRankNote"] = ncaa_streaks["ncaaRankNote"]
     streak["nextGame"] = ncaa_streaks.get("oaklandNextGame")
     current_roster = load_current_roster(cache_path=roster_cache_path, rows=rows)
-    deep_analytics = compute_deep_analytics(rows, events_map)
+    deep_analytics = compute_deep_analytics(rows, events_map, boxscore_players_map=boxscore_players_map)
     payload = {
         "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
         "asOfDate": max((g["gameDate"] for g in games), default=""),

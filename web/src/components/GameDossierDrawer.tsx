@@ -163,10 +163,63 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
             </div>
           </div>
 
-          <section className="panel">
-            <div className="panel-header">
-              <div>
-                <h3 className="panel-title">Chronological 3-Point Shot Log</h3>
+          {!game.pbpAvailable && game.boxscorePlayer3pt && game.boxscorePlayer3pt.length > 0 ? (
+            <section className="panel">
+              <div className="panel-header">
+                <div>
+                  <h3 className="panel-title">Oakland Player 3-Point Box Score</h3>
+                  <p className="panel-desc">
+                    Play-by-play timing unavailable for this historical game · Individual 3PT totals from ESPN box score
+                  </p>
+                </div>
+              </div>
+              <div className="table-scroll">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th className="num">3PM–3PA</th>
+                      <th className="num">3P%</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...game.boxscorePlayer3pt]
+                      .sort((a, b) => b.made - a.made || b.attempts - a.attempts || a.player.localeCompare(b.player))
+                      .map((bp) => (
+                        <tr key={bp.player}>
+                          <td>
+                            <button
+                              type="button"
+                              onClick={() => onSelectPlayer(bp.player)}
+                              style={{
+                                border: 'none',
+                                background: 'transparent',
+                                padding: 0,
+                                color: 'var(--accent-gold)',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                              }}
+                            >
+                              {bp.player}
+                            </button>
+                          </td>
+                          <td className="num mono" style={{ fontWeight: 700 }}>
+                            {bp.made}–{bp.attempts}
+                          </td>
+                          <td className="num mono">
+                            {bp.attempts > 0 ? `${((bp.made / bp.attempts) * 100).toFixed(1)}%` : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : (
+            <section className="panel">
+              <div className="panel-header">
+                <div>
+                  <h3 className="panel-title">Chronological 3-Point Shot Log</h3>
                 <p className="panel-desc">
                   <span className="mono">{game.threePtEvents.length}</span> total 3-point attempts parsed from
                   play-by-play
@@ -268,6 +321,7 @@ export function GameDossierDrawer({ game, currentRoster, onClose, onSelectPlayer
               </table>
             </div>
           </section>
+          )}
         </div>
       </aside>
     </div>

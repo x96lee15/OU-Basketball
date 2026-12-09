@@ -38,6 +38,7 @@ export interface GameRecord {
   pbpAvailable: boolean;
   boxscoreUrl: string | null;
   threePtEvents: ThreePtShotEvent[];
+  boxscorePlayer3pt?: { player: string; made: number; attempts: number }[];
 }
 
 export interface PlayerGameStreak {

@@ -24,6 +24,7 @@ from ou_bball.config import (
     DEFAULT_ROSTER_CACHE,
     build_season_list,
 )
+from ou_bball.espn_backfill import ESPN_BACKFILL_SEASONS, backfill_espn_seasons
 from ou_bball.ncaa_streaks import sync_ncaa_streaks
 from ou_bball.report import generate_reports
 from ou_bball.roster import sync_current_roster
@@ -229,6 +230,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="Overwrite existing files in build/.",
     )
 
+    p_espn = subparsers.add_parser(
+        "backfill-espn",
+        help="Backfill historical 2004-05..2007-08 Oakland box scores & PBP from ESPN into build/.",
+    )
+    p_espn.add_argument(
+        "--seasons",
+        nargs="+",
+        default=list(ESPN_BACKFILL_SEASONS),
+        help="Historical seasons to backfill from ESPN (default: 2004-05 2005-06 2006-07 2007-08).",
+    )
+    p_espn.add_argument("--force", action="store_true", help="Re-fetch cached ESPN games.")
+    p_espn.add_argument("--workers", type=int, default=6, help="Concurrent HTTP workers (default: 6).")
+
     return parser
 
 
@@ -373,6 +387,23 @@ def main(argv: list[str] | None = None) -> int:
             overwrite=args.force,
         )
         print(f"Unpacked {written} historical games into {args.build_dir}/ ({skipped} existing files kept).")
+
+    if args.command == "backfill-espn":
+        summaries = backfill_espn_seasons(
+            seasons=tuple(args.seasons),
+            build_dir=args.build_dir,
+            force=args.force,
+            workers=args.workers,
+        )
+        tot_f = sum(s.fetched for s in summaries)
+        tot_c = sum(s.cached for s in summaries)
+        tot_p = sum(s.pbp_games for s in summaries)
+        tot_b = sum(s.boxscore_only for s in summaries)
+        tot_fail = sum(s.failed for s in summaries)
+        print(
+            f"\nESPN backfill complete across {len(summaries)} season(s): "
+            f"{tot_f} fetched ({tot_p} PBP, {tot_b} boxscore-only), {tot_c} cached, {tot_fail} failed."
+        )
 
     return 0
 
