@@ -1,14 +1,12 @@
-import { ArrowDown, ArrowUp, Download, Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import {
   buildRosterLookup,
   canonicalPlayerKey,
-  downloadFile,
   formatElapsed,
   formatPeriodShort,
   formatRosterMeta,
   formatScore,
-  gamesToCsv,
 } from '../analytics';
 import type { CurrentRosterPayload, GameRecord } from '../types';
 
@@ -198,25 +196,6 @@ export function GameLogTable({
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="toolbar-group">
-          <button
-            type="button"
-            className="btn"
-            onClick={() => downloadFile(gamesToCsv(filtered), 'oakland_3pt_filtered.csv', 'text/csv;charset=utf-8')}
-          >
-            <Download size={13} /> CSV
-          </button>
-          <button
-            type="button"
-            className="btn"
-            onClick={() =>
-              downloadFile(JSON.stringify(filtered, null, 2), 'oakland_3pt_filtered.json', 'application/json')
-            }
-          >
-            <Download size={13} /> JSON
-          </button>
         </div>
       </div>
 
