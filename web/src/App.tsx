@@ -651,6 +651,7 @@ export default function App() {
             {tab === 'seasons' && (
               <SeasonsView
                 games={payload.games}
+                teamSeasons={payload.teamSeasons}
                 onSelectSeason={handleJumpToSeason}
                 onSelectGame={(g) => {
                   setSelectedPlayer(null);

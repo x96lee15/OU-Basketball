@@ -706,6 +706,51 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(len(rec["boxscore_player_3pt"]), 2)
         self.assertEqual(rec["boxscore_player_3pt"][0]["player"], "Brandon Cassise")
 
+    def test_team_seasons_merges_official_and_live(self) -> None:
+        from ou_bball.team_seasons import build_team_seasons_payload
+
+        official_path = os.path.join(REPO_ROOT, "data", "official_team_seasons.json")
+        sample_rows = [
+            {
+                "Season": "2026-27",
+                "Game_Date": "2026-11-10",
+                "Result": "W",
+                "Oakland_3PM": "10",
+                "Oakland_3PA": "25",
+                "Opponent_3PM": "6",
+                "Opponent_3PA": "20",
+                "PBP_Available": "True",
+                "First_3Pt_Elapsed_Sec": "95",
+                "First_3Pt_Player": "Brody Robinson",
+            },
+            {
+                "Season": "2023-24",
+                "Game_Date": "2024-03-21",
+                "Result": "W",
+                "Oakland_3PM": "15",
+                "Oakland_3PA": "31",
+                "Opponent_3PM": "9",
+                "Opponent_3PA": "28",
+                "PBP_Available": "True",
+                "First_3Pt_Elapsed_Sec": "42",
+                "First_3Pt_Player": "Jack Gohlke",
+            },
+        ]
+        payload = build_team_seasons_payload(sample_rows, official_path=official_path)
+        self.assertEqual(payload["seasonCount"], 28)
+        self.assertEqual(payload["seasons"][0]["season"], "2026-27")
+        self.assertTrue(payload["seasons"][0]["isLiveSeason"])
+        self.assertEqual(payload["seasons"][0]["total3pm"], 10)
+        self.assertEqual(payload["seasons"][-1]["season"], "1999-00")
+        self.assertFalse(payload["seasons"][-1]["hasGameLog"])
+        self.assertEqual(payload["seasons"][-1]["total3pm"], 271)
+
+        s24 = next(s for s in payload["seasons"] if s["season"] == "2023-24")
+        self.assertEqual(s24["total3pm"], 318)
+        self.assertTrue(s24["hasGameLog"])
+        self.assertEqual(s24["topFirst3Player"], "Jack Gohlke")
+        self.assertGreaterEqual(len(payload["d2Milestones"]), 8)
+
 
 if __name__ == "__main__":
     unittest.main()

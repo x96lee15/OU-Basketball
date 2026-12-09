@@ -352,6 +352,73 @@ export interface DeepAnalyticsPayload {
   };
 }
 
+export interface TeamSeasonRecord {
+  season: string;
+  division: string;
+  conference: string;
+  postseason: string;
+  games: number;
+  wins: number;
+  losses: number;
+  confWins: number | null;
+  confLosses: number | null;
+  total3pm: number;
+  total3pa: number;
+  pct3p: number;
+  avg3pm: number;
+  avg3pa: number;
+  fgm: number | null;
+  fga: number | null;
+  threePtAttemptRate: number | null;
+  ppg: number | null;
+  opp3pm: number | null;
+  opp3pa: number | null;
+  oppPct3p: number | null;
+  ncaaRank3pmPerGame: number | null;
+  ncaaRank3paPerGame: number | null;
+  ncaaRank3pPct: number | null;
+  hasGameLog: boolean;
+  gameLogGames: number;
+  pbpGames: number;
+  max3pm: number | null;
+  min3pm: number | null;
+  medianFirst3Sec: number | null;
+  topFirst3Player: string;
+  topFirst3Count: number;
+  isLiveSeason: boolean;
+  source: string;
+}
+
+export interface D2MilestoneRecord {
+  season: string;
+  era: string;
+  record: string;
+  games: number;
+  total3pm: number;
+  total3pa: number | null;
+  pct3p: number | null;
+  avg3pm: number;
+  note: string;
+}
+
+export interface TeamSeasonsPayload {
+  eraLabel: string;
+  seasonCount: number;
+  totals: {
+    games: number;
+    wins: number;
+    losses: number;
+    total3pm: number;
+    total3pa: number;
+    pct3p: number;
+    avg3pm: number;
+    avg3pa: number;
+  };
+  seasons: TeamSeasonRecord[];
+  d2Milestones: D2MilestoneRecord[];
+  sourceNote: string;
+}
+
 export interface DatasetPayload {
   generatedAt: string;
   asOfDate: string;
@@ -362,6 +429,7 @@ export interface DatasetPayload {
   ncaaStreaks?: NcaaStreaksPayload;
   currentRoster?: CurrentRosterPayload;
   deepAnalytics?: DeepAnalyticsPayload;
+  teamSeasons?: TeamSeasonsPayload;
   games: GameRecord[];
 }
 
