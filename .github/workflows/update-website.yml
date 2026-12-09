@@ -75,7 +75,7 @@ jobs:
           ncaa = data.get("ncaaStreaks") or {}
           lines = [
               "## GrizzThree Update Summary",
-              f"- **Live URL:** https://x96lee15.github.io/grizzthree/",
+              f"- **Live URL:** https://grizzthree.com",
               f"- **Total Games:** {data.get('totalGames')} (through `{data.get('asOfDate')}`)",
               f"- **Oakland 3PT Streak:** **{streak.get('count', 0):,}** ({streak.get('ncaaRankNote', '')})",
           ]

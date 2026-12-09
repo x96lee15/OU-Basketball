@@ -6,7 +6,7 @@
     1. Scrapes new Oakland games for the current season (plus live NCAA Top 10 3-point streaks & current OU roster)
     2. Regenerates oakland_complete_3pt_stats.csv, Markdown/HTML reports, and web/public/data/ou_3pt_data.json
     3. Builds the GrizzThree React production bundle (web/dist)
-    4. Publishes web/dist to the gh-pages branch (https://x96lee15.github.io/grizzthree/)
+    4. Publishes web/dist to the gh-pages branch (https://grizzthree.com)
 
 .EXAMPLE
     .\update_website.ps1
@@ -38,7 +38,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$SiteUrl = "https://x96lee15.github.io/grizzthree/"
+$SiteUrl = "https://grizzthree.com"
 $PagesBranch = "gh-pages"
 $RepoRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $WebDir = Join-Path $RepoRoot "web"
