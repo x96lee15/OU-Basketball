@@ -10,23 +10,6 @@ export function SeasonLogoMark({ season, era: explicitEra, size = 22 }: SeasonLo
   const era = explicitEra ?? getLogoEraForSeason(season ?? '2026-27');
   const title = `${era.name} (${era.yearsLabel})`;
 
-  if (!era.imageUrl) {
-    return (
-      <span
-        className="pioneers-emblem"
-        title={title}
-        style={{
-          width: size,
-          height: size,
-          fontSize: Math.max(8, Math.round(size * 0.36)),
-        }}
-        aria-label={title}
-      >
-        OU
-      </span>
-    );
-  }
-
   return (
     <img
       src={era.imageUrl}

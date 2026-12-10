@@ -982,22 +982,6 @@ select {
   flex-shrink: 0;
 }
 
-.pioneers-emblem {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #1b1f27, #0e1015);
-  border: 1.5px solid var(--accent-gold-bright);
-  color: #f2d57e;
-  font-family: var(--font-mono);
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  flex-shrink: 0;
-  vertical-align: middle;
-}
-
 .season-with-logo {
   display: inline-flex;
   align-items: center;

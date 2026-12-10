@@ -697,7 +697,7 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
                 <div key={era.id} className={`logo-era-card ${isActive ? 'active' : ''}`}>
                   <span className="logo-era-years">{era.yearsLabel}</span>
                   <div className="logo-era-media">
-                    <SeasonLogoMark era={era} size={era.imageUrl ? 68 : 54} />
+                    <SeasonLogoMark era={era} size={68} />
                   </div>
                   <div className="logo-era-name">{era.name}</div>
                   <div className="logo-era-seasons">{era.seasonsLabel}</div>

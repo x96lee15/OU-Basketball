@@ -7,7 +7,7 @@ export interface OaklandLogoEra {
   yearsLabel: string;
   seasonsLabel: string;
   description: string;
-  imageUrl: string | null;
+  imageUrl: string;
 }
 
 const BASE = import.meta.env.BASE_URL || '/';
@@ -15,12 +15,12 @@ const BASE = import.meta.env.BASE_URL || '/';
 export const OAKLAND_LOGO_ERAS: OaklandLogoEra[] = [
   {
     id: 'pioneers',
-    name: 'Oakland Pioneers',
+    name: 'Oakland Pioneers (Pioneer Pete)',
     shortName: 'Pioneers',
     yearsLabel: '1967–1998',
     seasonsLabel: 'Through 1997–98',
     description: 'Division II (GLIAC) & Transition Year 1 before adopting the Golden Grizzlies nickname.',
-    imageUrl: null,
+    imageUrl: `${BASE}logos/oakland-pioneers.png`,
   },
   {
     id: 'grizzlies-1998',
