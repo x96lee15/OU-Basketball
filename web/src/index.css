@@ -142,6 +142,18 @@ select {
   background: rgba(255, 255, 255, 0.08);
   padding: 4px;
   border-radius: 9px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scrollbar-width: none;
+}
+
+.nav-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .nav-tab {
@@ -157,6 +169,8 @@ select {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
+  flex-shrink: 0;
   transition: background 140ms ease, color 140ms ease;
 }
 
@@ -1087,6 +1101,15 @@ select {
 }
 
 @media (max-width: 1024px) {
+  .topbar-inner {
+    height: auto;
+    padding: 10px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .nav-tabs {
+    width: 100%;
+  }
   .streak-banner {
     flex-wrap: wrap;
   }
@@ -1122,8 +1145,17 @@ select {
 @media (max-width: 720px) {
   .topbar-inner {
     height: auto;
-    padding: 10px 16px;
+    padding: 10px 14px;
     flex-wrap: wrap;
+    gap: 10px;
+  }
+  .nav-tabs {
+    width: 100%;
+    padding: 4px;
+  }
+  .nav-tab {
+    padding: 7px 12px;
+    font-size: 12.5px;
   }
   .main-container {
     padding: 16px 14px 40px;

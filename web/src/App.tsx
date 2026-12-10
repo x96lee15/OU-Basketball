@@ -9,7 +9,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { computeHeadlineStats, formatElapsed, formatPeriodShort } from './analytics';
 import { loadDataset, syncCurrentSeason } from './api';
 import { DeepAnalyticsView } from './components/DeepAnalyticsView';
@@ -223,8 +223,12 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const navTabsRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     document.title = routeToTitle(route);
+    const activeBtn = navTabsRef.current?.querySelector<HTMLElement>('.nav-tab.active');
+    activeBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }, [route]);
 
   const handleJumpToSeason = (season: string) => {
@@ -253,7 +257,7 @@ export default function App() {
             </div>
           </a>
 
-          <nav className="nav-tabs" aria-label="Primary navigation">
+          <nav ref={navTabsRef} className="nav-tabs" aria-label="Primary navigation">
             <button
               type="button"
               className={`nav-tab ${tab === 'games' ? 'active' : ''}`}
