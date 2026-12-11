@@ -13,13 +13,21 @@ import json
 import os
 from typing import Any, Optional
 
-from ou_bball.config import DEFAULT_TEAM_SEASONS_JSON
+from ou_bball.config import DEFAULT_RECORDBOOK_SEASONS_JSON, DEFAULT_TEAM_SEASONS_JSON
 
 
 def load_official_team_seasons(path: str = DEFAULT_TEAM_SEASONS_JSON) -> dict[str, Any]:
     """Load the versioned official historical team season stats JSON if present."""
     if not path or not os.path.exists(path):
         return {"diSeasons": [], "d2Milestones": [], "sourceNote": ""}
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def load_recordbook_seasons(path: str = DEFAULT_RECORDBOOK_SEASONS_JSON) -> dict[str, Any]:
+    """Load official 1967-68 through 2003-04 Record Book seasons & schedules if present."""
+    if not path or not os.path.exists(path):
+        return {"seasonCount": 0, "totalGames": 0, "seasons": [], "sourceNote": ""}
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 

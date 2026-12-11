@@ -419,6 +419,46 @@ export interface TeamSeasonsPayload {
   sourceNote: string;
 }
 
+export interface RecordBookGame {
+  gameDate: string;
+  dateDisplay: string;
+  location: 'Home' | 'Away' | 'Neutral' | 'Unknown';
+  opponent: string;
+  opponentRank?: number;
+  result: 'W' | 'L';
+  oaklandScore: number;
+  opponentScore: number;
+  isConf?: boolean;
+  note?: string;
+}
+
+export interface RecordBookSeason {
+  season: string;
+  coach: string;
+  division: string;
+  conference: string;
+  wins: number;
+  losses: number;
+  confWins: number | null;
+  confLosses: number | null;
+  confFinish: string;
+  postseason: string;
+  gamesPlayed: number;
+  total3pm: number | null;
+  total3pa: number | null;
+  pct3p: number | null;
+  avg3pm: number | null;
+  milestoneNote: string;
+  games: RecordBookGame[];
+}
+
+export interface HistoricalRecordBookPayload {
+  sourceNote: string;
+  seasonCount: number;
+  totalGames: number;
+  seasons: RecordBookSeason[];
+}
+
 export interface DatasetPayload {
   generatedAt: string;
   asOfDate: string;
@@ -430,6 +470,7 @@ export interface DatasetPayload {
   currentRoster?: CurrentRosterPayload;
   deepAnalytics?: DeepAnalyticsPayload;
   teamSeasons?: TeamSeasonsPayload;
+  historicalRecordBook?: HistoricalRecordBookPayload;
   games: GameRecord[];
 }
 

@@ -751,6 +751,22 @@ class CurrentRosterTests(unittest.TestCase):
         self.assertEqual(s24["topFirst3Player"], "Jack Gohlke")
         self.assertGreaterEqual(len(payload["d2Milestones"]), 8)
 
+    def test_historical_recordbook_seasons_loaded(self) -> None:
+        from ou_bball.team_seasons import load_recordbook_seasons
+
+        rb_path = os.path.join(REPO_ROOT, "data", "historical_recordbook_seasons.json")
+        rb = load_recordbook_seasons(rb_path)
+        self.assertEqual(rb["seasonCount"], 37)
+        self.assertEqual(rb["totalGames"], 1014)
+        self.assertEqual(rb["seasons"][0]["season"], "2003-04")
+        self.assertEqual(rb["seasons"][-1]["season"], "1967-68")
+        s88 = next(s for s in rb["seasons"] if s["season"] == "1987-88")
+        ws = next(g for g in s88["games"] if g["gameDate"] == "1988-01-30")
+        self.assertEqual(ws["opponent"], "Wayne State")
+        self.assertEqual(ws["result"], "L")
+        self.assertEqual(ws["oaklandScore"], 72)
+        self.assertEqual(ws["opponentScore"], 88)
+
 
 if __name__ == "__main__":
     unittest.main()

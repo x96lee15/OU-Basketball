@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { computeHeadlineStats, computeSeasonSummaries, formatElapsed, formatScore } from '../analytics';
 import { getLogoEraForSeason, OAKLAND_LOGO_ERAS } from '../logos';
-import type { GameRecord, TeamSeasonRecord, TeamSeasonsPayload } from '../types';
+import type { GameRecord, HistoricalRecordBookPayload, TeamSeasonRecord, TeamSeasonsPayload } from '../types';
 import { SeasonLogoMark } from './SeasonLogoMark';
 
 type MetricKey = 'avg3pm' | 'pct3p' | 'avg3pa' | 'threePtAttemptRate' | 'medianFirst3Sec';
@@ -9,12 +9,35 @@ type MetricKey = 'avg3pm' | 'pct3p' | 'avg3pa' | 'threePtAttemptRate' | 'medianF
 interface SeasonsViewProps {
   games: GameRecord[];
   teamSeasons?: TeamSeasonsPayload;
+  historicalRecordBook?: HistoricalRecordBookPayload;
   onSelectSeason: (season: string) => void;
   onSelectGame: (game: GameRecord) => void;
 }
 
-export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }: SeasonsViewProps) {
+export function SeasonsView({
+  games,
+  teamSeasons,
+  historicalRecordBook,
+  onSelectSeason,
+  onSelectGame,
+}: SeasonsViewProps) {
   const stats = useMemo(() => computeHeadlineStats(games), [games]);
+  const [preDiFilter, setPreDiFilter] = useState<'all' | 'milestones'>('all');
+
+  const recordBookSeasonSet = useMemo(
+    () => new Set((historicalRecordBook?.seasons ?? []).map((s) => s.season)),
+    [historicalRecordBook],
+  );
+
+  const preDiSeasons = useMemo(
+    () => (historicalRecordBook?.seasons ?? []).filter((s) => Number(s.season.slice(0, 4)) <= 1998),
+    [historicalRecordBook],
+  );
+
+  const visiblePreDiSeasons = useMemo(
+    () => (preDiFilter === 'milestones' ? preDiSeasons.filter((s) => s.total3pm !== null) : preDiSeasons),
+    [preDiSeasons, preDiFilter],
+  );
 
   const seasonsDesc: TeamSeasonRecord[] = useMemo(() => {
     if (teamSeasons?.seasons?.length) {
@@ -436,7 +459,7 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
             <h2 className="panel-title">Division I Team Season-by-Season Summary ({seasonsDesc.length} Seasons)</h2>
             <p className="panel-desc">
               Official full-season team totals from Oakland&apos;s D-I debut (1999–00) through {seasonsDesc[0]?.season ?? '2026-27'}.
-              Click any season from 2004–05 onward to jump into its filtered Game Log.
+              Click any season to jump into its Game Log (2004–27) or Official Record Book schedule (1999–2004).
             </p>
           </div>
         </div>
@@ -461,12 +484,14 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
               </tr>
             </thead>
             <tbody>
-              {seasonsDesc.map((s) => (
+              {seasonsDesc.map((s) => {
+                const canOpenSchedule = s.hasGameLog || recordBookSeasonSet.has(s.season);
+                return (
                 <tr
                   key={s.season}
-                  className={s.hasGameLog ? 'clickable' : undefined}
+                  className={canOpenSchedule ? 'clickable' : undefined}
                   onClick={() => {
-                    if (s.hasGameLog) onSelectSeason(s.season);
+                    if (canOpenSchedule) onSelectSeason(s.season);
                   }}
                 >
                   <td style={{ whiteSpace: 'nowrap' }}>
@@ -492,7 +517,7 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
                       )}
                       {!s.hasGameLog && (
                         <span
-                          title="Official team season totals only (no online game-by-game box scores)"
+                          title="Click to view Official OU Record Book schedule & results (season 3PT totals only)"
                           style={{
                             fontSize: 10,
                             fontWeight: 600,
@@ -503,7 +528,7 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
                             color: 'var(--ink-muted)',
                           }}
                         >
-                          Totals
+                          Schedule
                         </span>
                       )}
                       {s.postseason && (
@@ -560,7 +585,8 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
                     )}
                   </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -571,14 +597,30 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
         )}
       </section>
 
-      {d2Milestones.length > 0 && (
+      {preDiSeasons.length > 0 ? (
         <section className="panel">
           <div className="panel-header">
             <div>
-              <h2 className="panel-title">Pre-Division I &amp; Transition 3-Point Milestones (1987–88 to 1998–99)</h2>
+              <h2 className="panel-title">Pre-Division I Program History (1967–68 to 1998–99 · {preDiSeasons.length} Seasons)</h2>
               <p className="panel-desc">
-                Verified Greg Kampe D-II &amp; Transition seasons from the Official Oakland Men&apos;s Basketball Record Book (p. 39) — several still hold all-time program 3-point records.
+                Complete Pioneer &amp; D-II Transition archive from the Official OU Record Book (pp. 2–3, 5–9 &amp; 39). Click any season to view its full schedule &amp; results.
               </p>
+            </div>
+            <div className="segmented" role="group" aria-label="Filter pre-D-I seasons">
+              <button
+                type="button"
+                className={`segmented-btn ${preDiFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setPreDiFilter('all')}
+              >
+                All Seasons ({preDiSeasons.length})
+              </button>
+              <button
+                type="button"
+                className={`segmented-btn ${preDiFilter === 'milestones' ? 'active' : ''}`}
+                onClick={() => setPreDiFilter('milestones')}
+              >
+                3PT Record Book ({preDiSeasons.filter((s) => s.total3pm !== null).length})
+              </button>
             </div>
           </div>
           <div className="table-scroll">
@@ -586,47 +628,154 @@ export function SeasonsView({ games, teamSeasons, onSelectSeason, onSelectGame }
               <thead>
                 <tr>
                   <th>Season</th>
-                  <th>Era</th>
-                  <th className="num">G</th>
+                  <th>Head Coach</th>
+                  <th>Era / Conf</th>
                   <th className="num">Record</th>
+                  <th className="num">Conf</th>
                   <th className="num">3PM–3PA</th>
                   <th className="num">3P%</th>
                   <th className="num">3PM / G</th>
-                  <th>Record Book Milestone</th>
+                  <th>Notes / Milestones</th>
                 </tr>
               </thead>
               <tbody>
-                {d2Milestones.map((m) => (
-                  <tr key={m.season}>
+                {visiblePreDiSeasons.map((s) => (
+                  <tr
+                    key={s.season}
+                    className="clickable"
+                    onClick={() => onSelectSeason(s.season)}
+                  >
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <span className="season-with-logo">
-                        <SeasonLogoMark season={m.season} size={22} />
-                        <span className="mono" style={{ fontWeight: 700 }}>
-                          {m.season}
+                        <SeasonLogoMark season={s.season} size={22} />
+                        <span className="mono" style={{ fontWeight: 700, lineHeight: 1 }}>
+                          {s.season}
                         </span>
+                        {s.postseason && (
+                          <span
+                            style={{
+                              fontSize: 10,
+                              fontWeight: 700,
+                              lineHeight: 1.2,
+                              padding: '2px 6px',
+                              borderRadius: 4,
+                              background: 'var(--accent-gold-soft)',
+                              color: 'var(--accent-gold)',
+                            }}
+                          >
+                            {s.postseason}
+                          </span>
+                        )}
                       </span>
                     </td>
+                    <td style={{ whiteSpace: 'nowrap' }}>{s.coach}</td>
                     <td>
-                      <span className="loc-tag">{m.era}</span>
-                    </td>
-                    <td className="num mono">{m.games}</td>
-                    <td className="num mono">{m.record.replace('-', '–')}</td>
-                    <td className="num mono">
-                      {m.total3pa !== null ? `${m.total3pm}–${m.total3pa.toLocaleString()}` : `${m.total3pm} made`}
+                      <span className="loc-tag">
+                        {s.division === 'Transition' ? 'D-I Transition' : `${s.division} · ${s.conference}`}
+                      </span>
                     </td>
                     <td className="num mono" style={{ fontWeight: 700 }}>
-                      {m.pct3p !== null ? `${(m.pct3p * 100).toFixed(1)}%` : '—'}
+                      {s.wins}–{s.losses}
                     </td>
-                    <td className="num mono" style={{ fontWeight: 700, color: 'var(--accent-gold)' }}>
-                      {m.avg3pm.toFixed(2)}
+                    <td className="num mono" style={{ color: 'var(--ink-secondary)' }}>
+                      {s.confWins !== null && s.confLosses !== null ? `${s.confWins}–${s.confLosses}` : '—'}
                     </td>
-                    <td style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>{m.note}</td>
+                    <td className="num mono">
+                      {s.total3pm !== null
+                        ? s.total3pa !== null
+                          ? `${s.total3pm}–${s.total3pa.toLocaleString()}`
+                          : `${s.total3pm} made`
+                        : '—'}
+                    </td>
+                    <td className="num mono" style={{ fontWeight: s.pct3p !== null ? 700 : 400 }}>
+                      {s.pct3p !== null ? `${(s.pct3p * 100).toFixed(1)}%` : '—'}
+                    </td>
+                    <td
+                      className="num mono"
+                      style={{
+                        fontWeight: s.avg3pm !== null ? 700 : 400,
+                        color: s.avg3pm !== null ? 'var(--accent-gold)' : 'var(--ink-muted)',
+                      }}
+                    >
+                      {s.avg3pm !== null ? s.avg3pm.toFixed(2) : '—'}
+                    </td>
+                    <td style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                      {s.milestoneNote ||
+                        (s.season === '1984-85'
+                          ? 'Greg Kampe debut season as head coach'
+                          : s.season === '1967-68'
+                            ? 'Inaugural Oakland University varsity season'
+                            : s.confFinish || '—')}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+          {historicalRecordBook?.sourceNote && (
+            <div style={{ padding: '10px 18px', borderTop: '1px solid var(--border-hairline)', fontSize: 12, color: 'var(--ink-muted)' }}>
+              {historicalRecordBook.sourceNote} The NCAA introduced the 3-point line in 1986–87.
+            </div>
+          )}
         </section>
+      ) : (
+        d2Milestones.length > 0 && (
+          <section className="panel">
+            <div className="panel-header">
+              <div>
+                <h2 className="panel-title">Pre-Division I &amp; Transition 3-Point Milestones (1987–88 to 1998–99)</h2>
+                <p className="panel-desc">
+                  Verified Greg Kampe D-II &amp; Transition seasons from the Official Oakland Men&apos;s Basketball Record Book (p. 39).
+                </p>
+              </div>
+            </div>
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Season</th>
+                    <th>Era</th>
+                    <th className="num">G</th>
+                    <th className="num">Record</th>
+                    <th className="num">3PM–3PA</th>
+                    <th className="num">3P%</th>
+                    <th className="num">3PM / G</th>
+                    <th>Record Book Milestone</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d2Milestones.map((m) => (
+                    <tr key={m.season}>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <span className="season-with-logo">
+                          <SeasonLogoMark season={m.season} size={22} />
+                          <span className="mono" style={{ fontWeight: 700 }}>
+                            {m.season}
+                          </span>
+                        </span>
+                      </td>
+                      <td>
+                        <span className="loc-tag">{m.era}</span>
+                      </td>
+                      <td className="num mono">{m.games}</td>
+                      <td className="num mono">{m.record.replace('-', '–')}</td>
+                      <td className="num mono">
+                        {m.total3pa !== null ? `${m.total3pm}–${m.total3pa.toLocaleString()}` : `${m.total3pm} made`}
+                      </td>
+                      <td className="num mono" style={{ fontWeight: 700 }}>
+                        {m.pct3p !== null ? `${(m.pct3p * 100).toFixed(1)}%` : '—'}
+                      </td>
+                      <td className="num mono" style={{ fontWeight: 700, color: 'var(--accent-gold)' }}>
+                        {m.avg3pm.toFixed(2)}
+                      </td>
+                      <td style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>{m.note}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )
       )}
 
       <section className="panel">

@@ -559,6 +559,7 @@ export default function App() {
                 seasons={payload.seasons}
                 seasonFilter={seasonFilter}
                 currentRoster={payload.currentRoster}
+                historicalRecordBook={payload.historicalRecordBook}
                 onSeasonFilterChange={setSeasonFilter}
                 onSelectGame={(g) => {
                   setSelectedPlayer(null);
@@ -656,6 +657,7 @@ export default function App() {
               <SeasonsView
                 games={payload.games}
                 teamSeasons={payload.teamSeasons}
+                historicalRecordBook={payload.historicalRecordBook}
                 onSelectSeason={handleJumpToSeason}
                 onSelectGame={(g) => {
                   setSelectedPlayer(null);
